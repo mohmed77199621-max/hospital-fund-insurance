@@ -1,0 +1,63 @@
+{
+  "id": "./",
+  "name": "توزيعة الصندوق — مستشفى سوهاج العام",
+  "short_name": "توزيعة الصندوق",
+  "description": "نظام توزيع صندوق تحسين الخدمة ومستحقات الأطباء والعاملين — مستشفى سوهاج العام",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#123f3a",
+  "background_color": "#101c1b",
+  "prefer_related_applications": false,
+  "categories": ["finance", "productivity", "medical"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "إدخال التوريد — الصباحية",
+      "short_name": "صباحى",
+      "url": "./?sheet=receiptEntryMorning",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "إدخال التوريد — المسائية",
+      "short_name": "مسائى",
+      "url": "./?sheet=receiptEntryEvening",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "الإيرادات وصافى التوزيع",
+      "short_name": "الإيرادات",
+      "url": "./?sheet=xrevenue",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "إيرادات الخزنة",
+      "short_name": "الخزنة",
+      "url": "./?sheet=treasuryRevenues",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
