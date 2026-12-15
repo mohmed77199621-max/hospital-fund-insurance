@@ -2,7 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082c29">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="توزيعة الصندوق">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>نظام توزيع صندوق تحسين الخدمة ومستحقات الأطباء والعاملين - مستشفى سوهاج العام</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -455,6 +464,48 @@ body.ro-mode #sheet-container .cell-input{background:transparent;pointer-events:
   .service-btn{min-height:50px;padding:3px 1px;font-size:.6rem;line-height:1.2;border-radius:8px;font-weight:800;overflow-wrap:anywhere;hyphens:auto}
   .void-tile{grid-column:1/-1;min-height:38px;font-size:.8rem}
 }
+
+.entry-tabs{display:flex;gap:8px;margin-bottom:12px}
+.entry-tabs button{flex:1;font-family:inherit;font-weight:900;font-size:.9rem;padding:12px 8px;border-radius:12px;border:1.5px solid var(--b);background:#fff;color:var(--tm);cursor:pointer;min-height:46px}
+.entry-tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
+@media(max-width:900px){.entry-tabs{margin-bottom:8px}.entry-tabs button{font-size:.8rem;min-height:42px;padding:8px 4px}}
+
+/* ===== تحسينات التطبيق على الموبايل (PWA) ===== */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;text-rendering:optimizeLegibility}
+button,.btn,.sheet-btn,.service-btn,.month-header,.tb-btn,select{touch-action:manipulation}
+button,.btn,.tb-btn,.sheet-btn,.service-btn,.numpad button{-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--al);outline-offset:2px}
+.btn{transition:transform .12s,background .18s}
+.btn:active,.service-btn:active,.sheet-btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.net-banner{position:fixed;top:0;right:0;left:0;z-index:300;background:#7a2b12;color:#fff;font-weight:800;font-size:.76rem;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;transform:translateY(-110%);transition:transform .25s}
+body.offline .net-banner{transform:none}
+
+.bbar{display:none}
+@media(max-width:900px){
+  .topbar{padding:calc(9px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 9px calc(12px + env(safe-area-inset-left));background:linear-gradient(180deg,var(--p2),var(--p))}
+  .tb-title{font-size:.9rem}
+  .m-strip{top:calc(62px + env(safe-area-inset-top))}
+  .nav-scrim{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .sidebar{width:88%;border-radius:22px 0 0 22px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-shadow:-8px 0 30px rgba(0,0,0,.35)}
+  .month-header{min-height:48px;font-size:.9rem}
+  .sheet-btn{min-height:46px;font-size:.84rem;display:flex;align-items:center}
+  .add-month-btn{min-height:48px;font-size:.84rem}
+  .main-content{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .save-toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  .entry-modal-box{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+  div[style*="overflow-x:auto"]{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .tbl th{white-space:nowrap}
+
+  .bbar.show{display:flex;position:fixed;bottom:0;right:0;left:0;z-index:35;gap:4px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--b);box-shadow:0 -4px 18px rgba(11,61,58,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .bbar button{flex:1;border:none;background:none;font-family:inherit;color:var(--tm);font-weight:800;font-size:.64rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;min-height:50px;cursor:pointer}
+  .bbar button i{font-style:normal;font-size:1.25rem;line-height:1}
+  .bbar button.on{background:rgba(193,120,23,.16);color:var(--a)}
+  body.nav-open .bbar,body.kb .bbar{display:none!important}
+}
+@media print{.bbar,.net-banner,#install-btn{display:none!important}}
 </style>
 </head>
 <body>
@@ -482,6 +533,7 @@ body.ro-mode #sheet-container .cell-input{background:transparent;pointer-events:
     <button class="add-month-btn" id="users-nav-btn" style="border-color:#7aa7ff;background:rgba(80,120,220,.16)" onclick="openUsersManager()">👥 المستخدمون والصلاحيات</button>
 
     <div class="sidebar-footer">
+      <button id="install-btn" class="btn btn-ok" style="display:none;width:100%;justify-content:center;margin-bottom:8px">📲 تثبيت التطبيق على الشاشة الرئيسية</button>
       <button class="btn btn-a" style="width:100%;justify-content:center" onclick="window.print()">🖨 طباعة / معاينة الطباعة</button>
       <button id="reset-btn" class="btn" style="width:100%;justify-content:center;margin-top:8px;background:#fdf0ee;color:var(--er);border:1.5px solid #f1c7c1" onclick="resetAllData()">🗑 حذف كل البيانات والبدء من جديد</button>
       <div class="user-box" id="user-box"></div>
@@ -510,6 +562,8 @@ body.ro-mode #sheet-container .cell-input{background:transparent;pointer-events:
 <div class="entry-modal-backdrop no-print" id="user-modal" style="display:none" onclick="if(event.target===this)closeUserModal()"><div class="entry-modal-box" id="user-modal-box" style="text-align:right"></div></div>
 <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" style="display:none">
 <div class="save-toast" id="save-toast">✔ تم الحفظ</div>
+<div class="net-banner no-print">⚠ لا يوجد اتصال بالإنترنت — لن تُحفظ التغييرات إلا بعد عودته</div>
+<nav class="bbar no-print" id="bbar" aria-label="تنقل سريع"></nav>
 <div class="colf-overlay no-print" id="colf-overlay" style="display:none" onclick="event.stopPropagation()"></div>
 
 <script id="seed-json" type="application/json">
@@ -1001,6 +1055,7 @@ function toggleMonthOpen(id){
 
 function selectSheet(monthId, sheetKey){
   if(!canSheet(sheetKey)) return;
+  entryView = 'entry';
   currentMonthId = monthId;
   currentSheet = sheetKey;
   openMonths.add(monthId);
@@ -1773,7 +1828,7 @@ function renderReceiptEntrySheet(m, session){
     HIDDEN_SERVICES.includes(name) ? '' : `<button class="service-btn" data-svc-idx="${idx}" onclick="onServiceClick(${idx})" ondblclick="onServiceDblClick(${idx})">${escapeHtml(name)}</button>`
   ).join('') || '<span style="color:var(--tm);font-weight:700;font-size:.76rem">لا توجد خدمات بعد — أضِف خدمات من صفحة "⚙ إدارة الخدمات والأسعار"</span>';
 
-  return `
+  const entryPart = `
   <div class="m-strip no-print" id="m-strip"></div>
   <div class="sheet-card">
     <div class="sheet-card-head">
@@ -1808,7 +1863,8 @@ function renderReceiptEntrySheet(m, session){
     <input type="search" id="svc-search" class="svc-search no-print" placeholder="🔍 ابحث عن بند..." oninput="filterServices(this.value)" autocomplete="off">
     <div class="service-grid" id="service-grid">${serviceButtons}</div>
   </div>
-
+`;
+  const logPart = `
   <div class="sheet-card">
     <h2>${has('see_all_entries')?'ملخص التوريد والإيصالات لهذا الشهر (يتحدث تلقائيًا)':'ملخص إدخالاتك لهذا الشهر (يتحدث تلقائيًا)'}</h2>
     <div class="receipt-summary-grid" id="receipt-summary-grid"></div>
@@ -1821,7 +1877,8 @@ function renderReceiptEntrySheet(m, session){
     </div>
     <div id="log-${session}-wrap">${wideLogTableHtml(rows, session, m, session)}</div>
   </div>
-
+`;
+  const modalsPart = `
   <div class="entry-modal-backdrop no-print" id="entry-modal" style="display:none" onclick="if(event.target===this)closeEntryModal()">
     <div class="entry-modal-box">
       <div class="entry-modal-title" id="modal-service-name">—</div>
@@ -1849,6 +1906,8 @@ function renderReceiptEntrySheet(m, session){
       </div>
     </div>
   </div>`;
+  const tabs = `<div class="entry-tabs no-print"><button class="${entryView==='entry'?'on':''}" onclick="setEntryView('entry')">➕ إدخال الإيصالات</button><button class="${entryView==='log'?'on':''}" onclick="setEntryView('log')">📋 السجل والملخص</button></div>`;
+  return tabs + (entryView==='entry' ? entryPart + modalsPart : logPart);
 }
 
 /* --- حساب إجمالى الدفتر لكل صف (يُحسب دائمًا على كامل السجل بغض النظر عن حد العرض أو الفلتر) --- */
@@ -4258,6 +4317,43 @@ function np(k){
   else { if(v.length>9) return; v += k; }
   i.value = v;
 }
+
+let entryView = 'entry';
+function setEntryView(v){ entryView = v; renderSheet(); window.scrollTo(0,0); }
+
+(function(){
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+  var upNet=function(){ document.body.classList.toggle('offline',!navigator.onLine); };
+  addEventListener('online',upNet); addEventListener('offline',upNet); upNet();
+
+  var ib=document.getElementById('install-btn'), dip=null;
+  addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=e; if(ib) ib.style.display=''; });
+  addEventListener('appinstalled',function(){ if(ib) ib.style.display='none'; });
+  if(ib) ib.onclick=async function(){ if(!dip) return; dip.prompt(); try{ await dip.userChoice; }catch(e){} dip=null; ib.style.display='none'; };
+  if(/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone && ib){
+    ib.style.display=''; ib.textContent='📲 طريقة التثبيت على الآيفون';
+    ib.onclick=function(){ alert('اضغط زر المشاركة فى Safari ثم اختر «إضافة إلى الشاشة الرئيسية».'); };
+  }
+
+  var QUICK=[['receiptEntryMorning','☀','صباحى'],['receiptEntryEvening','🌙','مسائى'],['xrevenue','📊','الإيرادات'],['supply','🧾','التوريد']];
+  function updateBBar(){
+    var bar=document.getElementById('bbar'); if(!bar) return;
+    var m=null; try{ m=getCurrentMonth(); }catch(e){}
+    if(typeof CU==='undefined' || !CU){ bar.classList.remove('show'); return; }
+    var h='<button onclick="toggleNav()"><i>☰</i>القائمة</button>';
+    if(m) QUICK.forEach(function(q){ if(canSheet(q[0])) h+='<button class="'+(currentSheet===q[0]?'on':'')+'" onclick="selectSheet(\''+m.id+'\',\''+q[0]+'\')"><i>'+q[1]+'</i>'+q[2]+'</button>'; });
+    h+='<button onclick="saveAll(true)"><i>💾</i>حفظ</button>';
+    bar.innerHTML=h; bar.classList.add('show');
+  }
+  ['afterRender','renderSidebar'].forEach(function(n){
+    var f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(){ var r=f.apply(this,arguments); try{ updateBBar(); }catch(e){} return r; };
+  });
+  document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('kb'); });
+  document.addEventListener('focusout',function(){ document.body.classList.remove('kb'); });
+})();
 
 boot();
 </script>
