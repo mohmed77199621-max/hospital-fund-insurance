@@ -1,4 +1,4 @@
-const V = 'fund-app-v1';
+const V = 'fund-app-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const CDN = /cdnjs\.cloudflare\.com|gstatic\.com\/firebasejs|fonts\.googleapis\.com|fonts\.gstatic\.com/;
 

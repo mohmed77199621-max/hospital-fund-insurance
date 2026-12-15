@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#082c29">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -506,6 +506,24 @@ body.offline .net-banner{transform:none}
   body.nav-open .bbar,body.kb .bbar{display:none!important}
 }
 @media print{.bbar,.net-banner,#install-btn{display:none!important}}
+
+/* ===== إدخال عادى بالكيبورد + شاشة إدخال تملأ الشاشة ===== */
+.numpad{display:none!important}
+.modal-amount-input{caret-color:auto!important}
+@media(max-width:900px){
+  body.entry-screen .main-content{padding:6px 6px calc(78px + env(safe-area-inset-bottom))}
+  body.entry-screen .m-strip{position:static;margin-bottom:6px;box-shadow:none}
+  .entry-card{display:flex;flex-direction:column}
+  body.entry-screen .entry-card{padding:8px!important;margin-bottom:10px}
+  body.entry-screen .entry-card .sheet-card-head,
+  body.entry-screen .entry-card .ef-hint,
+  body.entry-screen .entry-card .svc-search{display:none!important}
+  body.entry-screen .entry-card .entry-form-grid{grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+  body.entry-screen .entry-card .entry-form-grid .ef-field:nth-child(4){grid-column:auto}
+  body.entry-screen .entry-card .service-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,4),1fr);grid-auto-rows:minmax(0,1fr);gap:5px}
+  body.entry-screen .entry-card .service-btn{min-height:0;height:100%;padding:2px 3px;font-size:.72rem;line-height:1.2;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+  body.entry-screen .entry-card .void-tile{grid-column:1/-1;font-size:.78rem}
+}
 </style>
 </head>
 <body>
@@ -2324,11 +2342,11 @@ function openEntryModal(idx){
   const amountInput = document.getElementById('modal-amount');
   const price = SERVICE_PRICES[name];
   amountInput.value = (price!==undefined && price!==null && price!=='') ? price : '';
-  const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-  amountInput.setAttribute('inputmode', coarse ? 'none' : 'decimal');
-  npFresh = amountInput.value !== '';
+  amountInput.setAttribute('inputmode', 'decimal');
+  npFresh = false;
   modal.style.display = 'flex';
-  if(!coarse) setTimeout(()=>{ amountInput.focus(); amountInput.select(); }, 30);
+  amountInput.focus();
+  try{ amountInput.select(); }catch(e){}
 }
 function closeEntryModal(){
   activeModalServiceIdx = null;
@@ -4347,9 +4365,26 @@ function setEntryView(v){ entryView = v; renderSheet(); window.scrollTo(0,0); }
     h+='<button onclick="saveAll(true)"><i>💾</i>حفظ</button>';
     bar.innerHTML=h; bar.classList.add('show');
   }
+  function fitEntry(){
+    var on=/^receiptEntry/.test(currentSheet) && innerWidth<=900;
+    document.body.classList.toggle('entry-screen',on);
+    var g=document.getElementById('service-grid'); if(!g) return;
+    var card=g.closest('.sheet-card'); if(!card) return;
+    card.classList.add('entry-card');
+    if(!on){ card.style.height=''; return; }
+    if(document.body.classList.contains('kb')) return;
+    var n=g.querySelectorAll('.service-btn:not(.void-tile)').length;
+    g.style.setProperty('--cols', n<=24?3:(n<=40?4:5));
+    var bb=document.getElementById('bbar'), bh=(bb&&bb.offsetHeight)||70;
+    var top=card.getBoundingClientRect().top+(window.scrollY||0);
+    card.style.height=Math.max(360, innerHeight-top-bh-8)+'px';
+  }
+  function fitSoon(){ [0,250,800].forEach(function(t){ setTimeout(function(){ try{ fitEntry(); }catch(e){} },t); }); }
+  addEventListener('resize',function(){ if(!document.body.classList.contains('kb')) fitSoon(); });
+  addEventListener('orientationchange',fitSoon);
   ['afterRender','renderSidebar'].forEach(function(n){
     var f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(){ var r=f.apply(this,arguments); try{ updateBBar(); }catch(e){} return r; };
+    window[n]=function(){ var r=f.apply(this,arguments); try{ updateBBar(); fitSoon(); }catch(e){} return r; };
   });
   document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('kb'); });
   document.addEventListener('focusout',function(){ document.body.classList.remove('kb'); });
