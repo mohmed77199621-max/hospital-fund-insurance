@@ -315,10 +315,82 @@ body.pf-one .x-net td{background:#d9d9d9!important;color:#000!important;font-siz
 body.pf-one .cell-input,body.pf-one .locked-cell{font-size:14pt;font-weight:800;color:#000!important;padding:0 2px;border:none!important;background:transparent!important;line-height:1.25;min-width:0!important;-webkit-appearance:none;appearance:none}
 body.pf-one .xb-tbl .cell-input{min-width:0!important}
 body.pf-one .x-sign{font-size:14pt;color:#000;margin-top:10px;gap:10px}
+
+/* ===== موبايل + مستخدمون + إيصال لاغى ===== */
+.topbar,.nav-scrim{display:none}
+.log-cards{display:none}
+.void-row td{background:#fdeceb!important;color:var(--er)!important;text-decoration:line-through}
+.void-row td:nth-child(2){text-decoration:none}
+.void-badge{display:inline-block;background:var(--er);color:#fff;border-radius:6px;padding:1px 7px;font-size:.66rem;font-weight:900;margin-right:4px;text-decoration:none}
+.btn-void{background:#fdf0ee;color:var(--er);border:1.5px solid #f1c7c1}
+.receipt-summary-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.auth-screen{position:fixed;inset:0;z-index:500;background:linear-gradient(160deg,var(--p2),var(--p));display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.auth-box{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:400px;box-shadow:0 16px 50px rgba(0,0,0,.35);text-align:center}
+.auth-logo{font-size:2.2rem}.auth-title{font-weight:900;color:var(--p);font-size:1.05rem;margin:6px 0 2px}
+.auth-sub{font-size:.74rem;font-weight:700;color:var(--tm);margin-bottom:16px}
+.auth-box label{display:block;text-align:right;font-size:.72rem;font-weight:800;color:var(--tm);margin:10px 0 5px}
+.auth-box input,.auth-box select,.um-form input,.um-form select{width:100%;border:1.5px solid var(--b);border-radius:10px;padding:12px;font-family:inherit;font-size:16px;font-weight:700;text-align:right;background:#fff}
+.auth-box .btn{width:100%;justify-content:center;margin-top:16px;padding:13px}
+.auth-msg{color:var(--er);font-weight:800;font-size:.76rem;margin-top:10px;min-height:1em}
+.user-box{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.08);font-size:.72rem;font-weight:700;color:#d8f3ec;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.user-box b{color:#fff;display:block;font-size:.8rem}
+.um-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.um-form label{font-size:.7rem;font-weight:800;color:var(--tm);display:block;margin-bottom:4px}
+.perm-list{display:grid;grid-template-columns:1fr;gap:4px;text-align:right;max-height:55vh;overflow:auto;margin:10px 0}
+.perm-list label{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;background:var(--s2);font-size:.8rem;font-weight:700;cursor:pointer}
+.perm-list input{width:20px;height:20px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:.68rem;font-weight:900;background:var(--s2);color:var(--p)}
+.pill.off{background:#fdeceb;color:var(--er)}
+body.ro-mode #sheet-container .cell-input{background:transparent;pointer-events:none}
+.lc{background:#fff;border:1px solid var(--b);border-radius:12px;padding:11px 12px;margin-bottom:9px}
+.lc-void{background:#fdeceb;border-color:#f1c7c1}
+.lc-top{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.lc-top b{font-weight:900;color:var(--p)}.lc-void .lc-top b{text-decoration:line-through;color:var(--er)}
+.lc-date{margin-right:auto;font-size:.7rem;color:var(--tm);font-weight:700}
+.lc-badge{background:var(--er);color:#fff;border-radius:6px;padding:1px 8px;font-size:.68rem;font-weight:900}
+.lc-items{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:.78rem;font-weight:700}
+.lc-tot{margin-top:6px;font-weight:900;color:var(--a);font-size:.82rem}.lc-by{margin-top:4px;font-size:.66rem;color:var(--tm);font-weight:700}
+.lc-empty{text-align:center;color:var(--tm);font-weight:700;padding:16px}
+@media(max-width:900px){
+  body{font-size:15px}
+  .topbar{display:flex;position:sticky;top:0;z-index:40;align-items:center;gap:10px;background:var(--p2);color:#fff;padding:9px 12px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .tb-title{flex:1;font-weight:900;font-size:.85rem;line-height:1.35;min-width:0}
+  .tb-btn{background:rgba(255,255,255,.14);border:none;color:#fff;font-size:1.25rem;border-radius:10px;width:44px;height:44px;cursor:pointer}
+  .nav-scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55}
+  body.nav-open .nav-scrim{display:block}
+  .app-shell{display:block}
+  .sidebar{position:fixed;top:0;bottom:0;right:0;width:86%;max-width:330px;max-height:none;transform:translateX(105%);transition:transform .22s;z-index:60;overflow-y:auto}
+  body.nav-open .sidebar{transform:none}
+  .sidebar-scroll{max-height:none;flex:none}
+  .main-content{padding:12px 10px 80px}
+  .content-header{margin-bottom:12px}.page-title{font-size:1rem}
+  .header-actions{width:100%}.header-actions .btn{flex:1;justify-content:center}
+  .sheet-card{padding:13px;border-radius:12px}
+  .entry-form-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .ef-field label{font-size:.76rem}
+  .cell-input,input[type=text],input[type=date],input[type=number]{font-size:16px!important}
+  .entry-form-grid .cell-input{padding:12px 8px!important;min-height:46px}
+  .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .service-btn{border-radius:12px;padding:14px 6px;font-size:.86rem;min-height:54px;line-height:1.3}
+  .service-btn.active{transform:none}
+  .booklet-panel .btn{flex:1;justify-content:center}
+  .btn{min-height:44px}.btn-sm{min-height:40px}
+  .entry-modal-backdrop{align-items:flex-end;padding:0}
+  .entry-modal-box{border-radius:20px 20px 0 0;max-width:none;padding:22px 18px 26px}
+  .modal-amount-input{font-size:1.8rem!important;padding:14px!important}
+  .entry-modal-actions .btn{padding:15px}
+  .receipt-summary-grid{grid-template-columns:1fr 1fr!important}
+  .log-cards{display:block}
+  .wl-table{display:none}
+  .colf-overlay{max-width:92vw}
+}
+@media print{.log-cards,.topbar,.nav-scrim,.auth-screen{display:none!important}.wl-table{display:block!important}}
 </style>
 </head>
 <body>
 
+<div class="topbar no-print"><button class="tb-btn" onclick="toggleNav()" aria-label="القائمة">☰</button><div class="tb-title" id="tb-title">—</div><button class="tb-btn" onclick="saveAll(true)" aria-label="حفظ">💾</button></div>
+<div class="nav-scrim no-print" onclick="toggleNav()"></div>
 <div class="app-shell">
 
   <aside class="sidebar no-print" id="sidebar">
@@ -334,13 +406,15 @@ body.pf-one .x-sign{font-size:14pt;color:#000;margin-top:10px;gap:10px}
 
     <div class="sidebar-scroll" id="month-list"></div>
 
-    <button class="add-month-btn" onclick="addMonth()">➕ إضافة شهر جديد</button>
+    <button class="add-month-btn" id="add-month-btn" onclick="addMonth()">➕ إضافة شهر جديد</button>
     <button class="add-month-btn" id="services-nav-btn" style="border-color:var(--al);background:rgba(193,120,23,.16)" onclick="openServicesManager()">⚙ إدارة الخدمات والأسعار</button>
     <button class="add-month-btn" id="treasury-nav-btn" style="border-color:#2e7d32;background:rgba(46,125,50,.14)" onclick="openTreasurySheet()">🏦 إيرادات الخزنة</button>
+    <button class="add-month-btn" id="users-nav-btn" style="border-color:#7aa7ff;background:rgba(80,120,220,.16)" onclick="openUsersManager()">👥 المستخدمون والصلاحيات</button>
 
     <div class="sidebar-footer">
       <button class="btn btn-a" style="width:100%;justify-content:center" onclick="window.print()">🖨 طباعة / معاينة الطباعة</button>
-      <button class="btn" style="width:100%;justify-content:center;margin-top:8px;background:#fdf0ee;color:var(--er);border:1.5px solid #f1c7c1" onclick="resetAllData()">🗑 حذف كل البيانات والبدء من جديد</button>
+      <button id="reset-btn" class="btn" style="width:100%;justify-content:center;margin-top:8px;background:#fdf0ee;color:var(--er);border:1.5px solid #f1c7c1" onclick="resetAllData()">🗑 حذف كل البيانات والبدء من جديد</button>
+      <div class="user-box" id="user-box"></div>
       <div class="cloud-status" id="cloud-status">⏳ جارى الاتصال بقاعدة البيانات...</div>
     </div>
   </aside>
@@ -362,6 +436,8 @@ body.pf-one .x-sign{font-size:14pt;color:#000;margin-top:10px;gap:10px}
 
 </div>
 
+<div class="auth-screen" id="auth-screen"><div class="auth-box"><div class="auth-logo">🏥</div><div class="auth-title">مستشفى سوهاج العام</div><div class="auth-sub" id="auth-sub">جارى التحميل...</div><div id="auth-body"></div><div class="auth-msg" id="auth-msg"></div></div></div>
+<div class="entry-modal-backdrop no-print" id="user-modal" style="display:none" onclick="if(event.target===this)closeUserModal()"><div class="entry-modal-box" id="user-modal-box" style="text-align:right"></div></div>
 <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" style="display:none">
 <div class="save-toast" id="save-toast">✔ تم الحفظ</div>
 <div class="colf-overlay no-print" id="colf-overlay" style="display:none" onclick="event.stopPropagation()"></div>
@@ -458,7 +534,7 @@ function startRealtimeSync(){
     try{
       const parsed = JSON.parse(data.json);
       if(!Array.isArray(parsed)) return; // نقبل المصفوفة الفارغة [] كحذف كامل عمدى من جهاز آخر
-      if(JSON.stringify(parsed)===JSON.stringify(MONTHS)) return; // لا تغيير فعلى
+      const __prev = JSON.stringify(MONTHS);
       MONTHS = parsed;
       const seedIds = new Set(SEED.periods.map(p=>p.id));
       MONTHS.forEach(m=>{
@@ -473,6 +549,8 @@ function startRealtimeSync(){
         if(!m.deptDist || typeof m.deptDist!=='object') m.deptDist = defaultDeptDist();
         else { const dd = defaultDeptDist(); Object.keys(dd).forEach(k=>{ if(!m.deptDist[k]) m.deptDist[k] = dd[k]; }); }
       });
+      prepMonths();
+      if(JSON.stringify(MONTHS)===__prev) return;
       if(!MONTHS.find(m=>m.id===currentMonthId)){
         currentMonthId = MONTHS.length ? MONTHS[MONTHS.length-1].id : null;
         if(currentMonthId) openMonths.add(currentMonthId);
@@ -514,6 +592,7 @@ async function storageGet(key){
   try{ return localStorage.getItem(key); }catch(e){ return null; }
 }
 async function storageSet(key, value){
+  if(CU){ if(key===USERS_KEY && !has('manage_users')) return false; if(key!==MONTHS_KEY && key!==USERS_KEY && !has('edit_data')) return false; }
   let cloudOk = false;
   if(fsDb && FS_DOCS[key]){
     try{
@@ -764,6 +843,7 @@ async function init(){
     delete m.nextReceiptNo; // استُبدل بنظام الدفاتر لكل فترة
   });
 
+  prepMonths();
   if(MONTHS.length){
     currentMonthId = MONTHS[MONTHS.length-1].id;
     openMonths.add(currentMonthId);
@@ -801,6 +881,7 @@ async function init(){
       await storageSet(TREASURY_KEY, JSON.stringify(TREASURY_ROWS));
     }
   }catch(e){ TREASURY_ROWS = []; }
+  landOnAllowed();
   renderSidebar();
   renderSheet();
   saveAll(false);
@@ -813,9 +894,29 @@ function scheduleAutoSave(){
 }
 
 async function saveAll(manual){
-  const ok = await storageSet(MONTHS_KEY, JSON.stringify(MONTHS));
+  let ok = false;
+  try{
+    if(fsDb && CU){
+      const ref = fsDb.collection(FS_COLLECTION).doc(FS_DOCS[MONTHS_KEY]);
+      const restricted = !has('edit_data');
+      await fsDb.runTransaction(async tx=>{
+        const snap = await tx.get(ref);
+        let remote = [];
+        if(snap.exists && snap.data().json){ try{ remote = JSON.parse(snap.data().json); }catch(e){} }
+        if(!Array.isArray(remote)) remote = [];
+        if(restricted && !snap.exists) throw new Error('no-base');
+        const merged = remote.length ? mergeMonths(MONTHS, remote, restricted) : MONTHS;
+        tx.set(ref, { json: JSON.stringify(merged), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      });
+      ok = true;
+      setCloudStatus('☁️ متصل — البيانات تُحفظ وتُشارك تلقائيًا بين كل الأجهزة', true);
+      if(!restricted){ try{ localStorage.setItem(MONTHS_KEY, JSON.stringify(MONTHS)); }catch(e){} }
+    } else {
+      ok = await storageSet(MONTHS_KEY, JSON.stringify(MONTHS));
+    }
+  }catch(e){ console.warn('save failed', e); setCloudStatus('⚠ تعذر الحفظ على السحابة — تحقق من الاتصال', false); }
   const toast = document.getElementById('save-toast');
-  toast.textContent = ok ? '✔ تم الحفظ' : '⚠ تعذر الحفظ فى هذا المتصفح';
+  toast.textContent = ok ? '✔ تم الحفظ' : '⚠ تعذر الحفظ — تحقق من الاتصال وأعد المحاولة';
   toast.classList.toggle('err', !ok);
   toast.classList.add('show');
   clearTimeout(toast._t);
@@ -829,6 +930,7 @@ function toggleMonthOpen(id){
 }
 
 function selectSheet(monthId, sheetKey){
+  if(!canSheet(sheetKey)) return;
   currentMonthId = monthId;
   currentSheet = sheetKey;
   openMonths.add(monthId);
@@ -838,10 +940,10 @@ function selectSheet(monthId, sheetKey){
 
 function renderSidebar(){
   const list = document.getElementById('month-list');
-  list.innerHTML = MONTHS.map(m=>{
+  list.innerHTML = MONTHS.filter(m=>!(m.locked && !hasAnyPage())).map(m=>{
     const isOpen = openMonths.has(m.id);
     const isActiveMonth = m.id===currentMonthId;
-    const toolsHtml = m.locked
+    const toolsHtml = !has('manage_months') ? '' : m.locked
       ? `<div class="locked-note">🔒 بيانات محفوظة — للعرض فقط</div>`
       : `<div class="month-tools">
            <button class="tiny-btn" onclick="renameMonth('${m.id}')">✏ إعادة تسمية</button>
@@ -854,7 +956,7 @@ function renderSidebar(){
         ${m.locked?'<span class="lock-ic" title="بيانات محفوظة">🔒</span>':''}
       </button>
       <div class="sheet-list ${isOpen?'open':''}">
-        ${SHEETS.map(([key,lbl])=>`<button class="sheet-btn ${(isActiveMonth&&currentSheet===key)?'active':''}" onclick="selectSheet('${m.id}','${key}')">${lbl}</button>`).join('')}
+        ${SHEETS.filter(s=>canSheet(s[0])).map(([key,lbl])=>`<button class="sheet-btn ${(isActiveMonth&&currentSheet===key)?'active':''}" onclick="selectSheet('${m.id}','${key}')">${lbl}</button>`).join('')}
         ${toolsHtml}
       </div>
     </div>`;
@@ -866,6 +968,7 @@ function renderSidebar(){
 }
 
 function addMonth(){
+  if(!has('manage_months')) return;
   const label = prompt('اسم الشهر الجديد (مثال: مارس وابريل 2026):');
   if(!label || !label.trim()) return;
   const p4 = SEED.periods[SEED.periods.length-1];
@@ -897,6 +1000,7 @@ function addMonth(){
 }
 
 function renameMonth(id){
+  if(!has('manage_months')) return;
   const m = MONTHS.find(x=>x.id===id);
   if(!m || m.locked) return;
   const val = prompt('الاسم الجديد للشهر:', m.label);
@@ -909,6 +1013,7 @@ function renameMonth(id){
 }
 
 function deleteMonth(id){
+  if(!has('manage_months')) return;
   const m = MONTHS.find(x=>x.id===id);
   if(!m || m.locked) return;
   if(!confirm('هل أنت متأكد من حذف هذا الشهر وكل بياناته؟ لا يمكن التراجع.')) return;
@@ -1049,10 +1154,12 @@ function liveRecalc(arrName){
 function updateHeader(m, sheetLabel){
   document.getElementById('crumb').innerHTML = m ? `الشهر: <b>${escapeHtml(m.label)}</b>` : '—';
   document.getElementById('page-title').textContent = sheetLabel || '—';
+  const tb = document.getElementById('tb-title'); if(tb) tb.textContent = (sheetLabel||'—') + (m ? ' — ' + m.label : '');
 }
 
 /* --- حذف كل البيانات نهائيًا (من هذا الجهاز ومن Firebase) والبدء من صفحة فارغة تمامًا --- */
 async function resetAllData(){
+  if(!has('reset_all')) return;
   const warn = 'تحذير نهائى لا يمكن التراجع عنه:\n\n' +
     'سيتم حذف كل الشهور نهائيًا — بما فى ذلك الشهور الأربعة الأصلية المستوردة من ملف الإكسل — ' +
     'وكل ما بداخلها (الإيرادات، المنصرف، توريد البنك، التوريد والإيصالات، توزيع الأشخاص) ' +
@@ -1082,20 +1189,30 @@ async function resetAllData(){
 }
 
 function openServicesManager(){
+  if(!canSheet('servicesManager')) return;
   currentSheet = 'servicesManager';
   renderSidebar();
   renderSheet();
 }
 
 function openTreasurySheet(){
+  if(!canSheet('treasuryRevenues')) return;
   currentSheet = 'treasuryRevenues';
   renderSidebar();
   renderSheet();
 }
 
-function renderSheet(){
+function renderSheet(){ renderSheetCore(); afterRender(); }
+function renderSheetCore(){
   const container = document.getElementById('sheet-container');
-
+  if(CU && !canSheet(currentSheet)){ landOnAllowed(); }
+  if(CU && !canSheet(currentSheet)){ updateHeader(null,'—'); container.innerHTML='<div class="empty-state">لا توجد صفحات متاحة لحسابك. تواصل مع المدير لمنحك الصلاحيات.</div>'; return; }
+  if(currentSheet==='usersManager'){
+    updateHeader(null,'المستخدمون والصلاحيات');
+    document.getElementById('crumb').innerHTML = 'إعدادات عامة — للمدير فقط';
+    container.innerHTML = renderUsersSheet();
+    return;
+  }
   if(currentSheet==='servicesManager'){
     updateHeader(null, 'إدارة الخدمات والأسعار');
     document.getElementById('crumb').innerHTML = 'إعدادات عامة';
@@ -1500,8 +1617,8 @@ function sessionKey(){ return receiptSelectedSession==='مسائى' ? 'evening' 
 function numOf(v){ return parseInt(String(v==null?'':v).replace(/\D/g,''),10) || 0; }
 
 function bookletStatus(m, sk){
-  const bk = m.booklet && m.booklet[sk];
-  if(!bk || !bk.start || !bk.end) return {ok:false, reason:'none'};
+  const bk = bkOf(m, sk);
+  if(!bk.start || !bk.end) return {ok:false, reason:'none'};
   if(numOf(bk.current) > numOf(bk.end)) return {ok:false, reason:'finished'};
   return {ok:true};
 }
@@ -1509,7 +1626,7 @@ function bookletStatus(m, sk){
 function refreshEntryAvailability(){
   const m = getCurrentMonth(); if(!m) return;
   const sk = sessionKey();
-  const bk = m.booklet[sk];
+  const bk = bkOf(m, sk);
   const status = bookletStatus(m, sk);
   const infoEl = document.getElementById('booklet-info');
   const gridEl = document.getElementById('service-grid');
@@ -1552,7 +1669,7 @@ function startNewBooklet(){
   if(!start || !end){ alert('من فضلك أدخل رقمى بداية ونهاية الدفتر.'); return; }
   if(numOf(end) < numOf(start)){ alert('رقم نهاية الدفتر يجب أن يكون أكبر من أو يساوى رقم البداية.'); return; }
   const sk = sessionKey();
-  m.booklet[sk] = { start, end, current: start };
+  Object.assign(bkOf(m, sk), { start, end, current: start });
   closeBookletModal();
   refreshEntryAvailability();
   scheduleAutoSave();
@@ -1588,7 +1705,7 @@ function renderReceiptEntrySheet(m, session){
   <div class="sheet-card">
     <div class="sheet-card-head">
       <h2>${sessionIcon} شاشة إدخال التوريد السريع — الفترة ${sessionLabel}</h2>
-      <button class="btn btn-o btn-sm no-print" onclick="openServicesManager()">⚙ إدارة الخدمات والأسعار</button>
+      ${has('page_services')?'<button class="btn btn-o btn-sm no-print" onclick="openServicesManager()">⚙ إدارة الخدمات والأسعار</button>':''}
     </div>
     <div class="entry-form-grid">
       <div class="ef-field">
@@ -1611,15 +1728,15 @@ function renderReceiptEntrySheet(m, session){
 
     <div class="booklet-panel">
       <div class="booklet-info" id="booklet-info">—</div>
-      <button class="btn btn-p btn-sm no-print" onclick="openBookletModal()">📖 تعريف دفتر جديد</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end"><button class="btn btn-void btn-sm no-print" onclick="saveVoidReceipt()">🚫 إيصال لاغى</button><button class="btn btn-p btn-sm no-print" onclick="openBookletModal()">📖 تعريف دفتر جديد</button></div>
     </div>
 
-    <div class="ef-hint">👆 اضغط على اسم البند لفتح شاشة إدخال المبلغ، واضغط عليه مرة ثانية (أو مرتين متتاليتين) لحفظ القيد مباشرة.</div>
+    <div class="ef-hint">👆 اضغط على اسم البند لفتح شاشة إدخال المبلغ، واضغط عليه مرة ثانية (أو مرتين متتاليتين) لحفظ القيد مباشرة.<br>➕ يُضاف تلقائيًا 5 ج.م فى عمود «شهداء» لكل إيصال. للإيصال الملغى استخدم «🚫 إيصال لاغى» (لا يُضاف له شهداء).</div>
     <div class="service-grid" id="service-grid">${serviceButtons}</div>
   </div>
 
   <div class="sheet-card">
-    <h2>ملخص التوريد والإيصالات لهذا الشهر (يتحدث تلقائيًا)</h2>
+    <h2>${has('see_all_entries')?'ملخص التوريد والإيصالات لهذا الشهر (يتحدث تلقائيًا)':'ملخص إدخالاتك لهذا الشهر (يتحدث تلقائيًا)'}</h2>
     <div class="receipt-summary-grid" id="receipt-summary-grid"></div>
   </div>
 
@@ -1661,19 +1778,15 @@ function renderReceiptEntrySheet(m, session){
 
 /* --- حساب إجمالى الدفتر لكل صف (يُحسب دائمًا على كامل السجل بغض النظر عن حد العرض أو الفلتر) --- */
 /* --- حساب إجمالى الدفتر لكل صف (يُحسب دائمًا على كامل السجل بغض النظر عن الفلتر) --- */
-function computeRowExtras(rows){
-  const extras = new Array(rows.length);
-  let bookletSum = 0;
-  for(let i=0;i<rows.length;i++){
-    const r = rows[i];
-    let rowTotal = 0;
-    for(let ci=0; ci<SERVICE_NAMES.length; ci++) rowTotal += (Number(r.svc[ci])||0);
-    if(i>0 && rows[i-1].booklet !== r.booklet) bookletSum = 0;
-    bookletSum += rowTotal;
-    const isLastOfBooklet = (i===rows.length-1) || (rows[i+1].booklet !== r.booklet);
-    extras[i] = { bookletTotal: isLastOfBooklet ? bookletSum : null };
-  }
-  return extras;
+function computeRowExtras(rows, pred){
+  pred = pred || (()=>true);
+  const sum = {}, last = {};
+  rows.forEach((r,i)=>{
+    if(!pred(r)) return;
+    let t = 0; for(let c=0;c<SERVICE_NAMES.length;c++) t += Number(r.svc[c])||0;
+    sum[r.booklet] = (sum[r.booklet]||0) + t; last[r.booklet] = i;
+  });
+  return rows.map((r,i)=>({ bookletTotal: (pred(r) && last[r.booklet]===i) ? sum[r.booklet] : null }));
 }
 
 /* --- قيمة عرض أى عمود لصف معيّن (تُستخدم لبناء قوائم الفلتر ولتطبيقه) ---
@@ -1881,8 +1994,8 @@ function updateRowDaily(session, idx, val){
 function wideLogTableHtml(rows, editableSession, m, session){
   rows = rows || [];
   const showDelete = !!editableSession;
-  const extras = computeRowExtras(rows);
-  const filtered = getFilteredRows(rows, session);
+  const extras = computeRowExtras(rows, canSeeRow);
+  const filtered = getFilteredRows(rows, session).filter(({r})=>canSeeRow(r));
   const hasActiveFilter = logFilters[session] && Object.keys(logFilters[session]).length>0;
 
   const fixedHeaders = ['التاريخ','رقم الإيصال','المجموعة','الدفتر'];
@@ -1920,7 +2033,7 @@ function wideLogTableHtml(rows, editableSession, m, session){
   }).join('') + (showDelete?'<td class="no-print"></td>':'');
 
   // صف رؤوس الأعمدة مع أيقونة فلتر (▼) لكل عمود بيانات فعلى، مثل الإكسل (ما عدا "إجمالى الدفتر" المحسوب)
-  colfCurrentRows = rows;
+  colfCurrentRows = rows.filter(canSeeRow);
   const headerRowHtml = allHeaders.map((h,idx)=>{
     if(idx===bookletColIdx) return `<th>${escapeHtml(h)}</th>`;
     const isFiltered = logFilters[session] && logFilters[session][idx] instanceof Set;
@@ -1936,7 +2049,7 @@ function wideLogTableHtml(rows, editableSession, m, session){
     const dateCell = editableSession
       ? `<td style="position:relative"><input type="text" class="cell-input date-input" style="border:1px solid var(--b);text-align:center;padding-left:14px" value="${escapeHtml(r.date)}" onchange="updateRowDate('${session}',${origIdx},this.value)"><span class="fill-handle" title="اسحب لتطبيق نفس التاريخ على صفوف أخرى" onmousedown="startDateDragFill('${session}',${origIdx},this.previousElementSibling.value,event)"></span></td>`
       : `<td>${escapeHtml(r.date)}</td>`;
-    const midFixedCells = [r.receiptNo, r.group, r.booklet].map(v=>`<td>${escapeHtml(v)}</td>`).join('');
+    const midFixedCells = `<td>${escapeHtml(r.receiptNo)}${r.void?' <span class="void-badge">لاغى</span>':''}</td><td>${escapeHtml(r.group)}</td><td>${escapeHtml(r.booklet)}</td>`;
 
     let svcCells = '';
     for(let ci=0; ci<SERVICE_NAMES.length; ci++){
@@ -1956,7 +2069,7 @@ function wideLogTableHtml(rows, editableSession, m, session){
       ? `<td><input type="text" class="cell-input" style="border:1px solid var(--b);min-width:130px" value="${escapeHtml(r.notes||'')}" placeholder="ملاحظة..." onchange="updateRowNote('${session}',${origIdx},this.value)"></td>`
       : `<td style="white-space:normal;min-width:110px">${escapeHtml(r.notes||'')}</td>`;
     const delCell = showDelete ? `<td class="no-print"><button class="btn-er" onclick="removeWideLogRow('${editableSession}',${origIdx})">✕</button></td>` : '';
-    bodyHtml += `<tr data-row-idx="${origIdx}">${dateCell}${midFixedCells}${svcCells}${bookletCell}${dayCell}${notesCell}${delCell}</tr>`;
+    bodyHtml += `<tr class="${r.void?'void-row':''}" data-row-idx="${origIdx}">${dateCell}${midFixedCells}${svcCells}${bookletCell}${dayCell}${notesCell}${delCell}</tr>`;
   }
   if(!bodyHtml){
     bodyHtml = `<tr><td colspan="${allHeaders.length+(showDelete?1:0)}" style="color:var(--tm);font-weight:600">${hasActiveFilter?'لا توجد صفوف مطابقة للفلتر الحالى':'لا توجد قيود بعد'}</td></tr>`;
@@ -1967,7 +2080,7 @@ function wideLogTableHtml(rows, editableSession, m, session){
     const t = filtered.reduce((s,{r})=> s + (Number(r.svc[ci])||0), 0);
     svcTotals += `<td class="num" style="font-weight:900">${t?fmtNum(t):'0'}</td>`;
   }
-  const totalsHtml = `<td colspan="4">الإجمالى (${filtered.length} إيصال${hasActiveFilter?' — بعد الفلتر من '+rows.length:''})</td>` + svcTotals +
+  const totalsHtml = `<td colspan="4">الإجمالى (${filtered.filter(x=>!x.r.void).length} إيصال${filtered.some(x=>x.r.void)?' + '+filtered.filter(x=>x.r.void).length+' لاغى':''}${hasActiveFilter?' — بعد الفلتر من '+rows.length:''})</td>` + svcTotals +
     `<td class="num">—</td><td class="num">—</td><td class="num">—</td>` +
     (showDelete?'<td class="no-print"></td>':'');
 
@@ -1976,7 +2089,7 @@ function wideLogTableHtml(rows, editableSession, m, session){
       <button class="btn btn-o btn-sm" onclick="clearAllColumnFilters('${session}')">✕ مسح كل الفلاتر</button>
     </div>` : '';
 
-  return `${filterBar}<div style="overflow-x:auto"><table class="tbl wide-log-tbl excel-style">
+  return `${filterBar}${logCardsHtml(filtered, editableSession)}<div class="wl-table" style="overflow-x:auto"><table class="tbl wide-log-tbl excel-style">
     <thead>
       <tr class="excel-band-row">${bandRowHtml}</tr>
       <tr class="excel-summary-row">${countCells}</tr>
@@ -1999,15 +2112,16 @@ function updateLogWrap(session){
 function exportLogToExcel(session){
   const m = getCurrentMonth(); if(!m) return;
   const rows = session==='evening' ? m.receiptLogEvening : m.receiptLogMorning;
-  if(!rows.length){ alert('لا توجد بيانات فى هذا السجل لتصديرها.'); return; }
-  const extras = computeRowExtras(rows);
+  if(!rows.filter(canSeeRow).length){ alert('لا توجد بيانات فى هذا السجل لتصديرها.'); return; }
+  const extras = computeRowExtras(rows, canSeeRow);
   const header = ['التاريخ','رقم الإيصال','المجموعة','الدفتر', ...SERVICE_NAMES, 'إجمالى الدفتر','إجمالى اليومية','ملاحظات'];
   const aoa = [header];
   rows.forEach((r,i)=>{
+    if(!canSeeRow(r)) return;
     const ex = extras[i];
     const svcVals = SERVICE_NAMES.map((n,ci)=> Number(r.svc[ci])||0);
     const dayVal = (r.daily!==undefined && r.daily!==null && r.daily!=='') ? r.daily : '';
-    aoa.push([r.date||'', r.receiptNo||'', r.group||'', r.booklet||'', ...svcVals, ex.bookletTotal!==null?ex.bookletTotal:'', dayVal, r.notes||'']);
+    aoa.push([r.date||'', (r.receiptNo||'')+(r.void?' (لاغى)':''), r.group||'', r.booklet||'', ...svcVals, ex.bookletTotal!==null?ex.bookletTotal:'', dayVal, r.notes||'']);
   });
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const wb = XLSX.utils.book_new();
@@ -2019,15 +2133,13 @@ function exportLogToExcel(session){
 
 /* --- ملخص التوريد والإيصالات (يتحدث تلقائيًا) --- */
 function computeReceiptSummary(m){
-  let totalMorning = 0, totalEvening = 0;
-  m.receiptLogMorning.forEach(r=>{ for(let ci=0; ci<SERVICE_NAMES.length; ci++) totalMorning += (Number(r.svc[ci])||0); });
-  m.receiptLogEvening.forEach(r=>{ for(let ci=0; ci<SERVICE_NAMES.length; ci++) totalEvening += (Number(r.svc[ci])||0); });
-  return {
-    totalBoth: totalMorning+totalEvening,
-    totalMorning, totalEvening,
-    countMorning: m.receiptLogMorning.length,
-    countEvening: m.receiptLogEvening.length
-  };
+  const vis = k => (m[k]||[]).filter(canSeeRow);
+  const tot = rs => rs.filter(r=>!r.void).reduce((s,r)=>{ for(let c=0;c<SERVICE_NAMES.length;c++) s += Number(r.svc[c])||0; return s; },0);
+  const M = vis('receiptLogMorning'), E = vis('receiptLogEvening');
+  const a = tot(M), b = tot(E);
+  return { totalBoth:a+b, totalMorning:a, totalEvening:b,
+    countMorning:M.filter(r=>!r.void).length, countEvening:E.filter(r=>!r.void).length,
+    voidMorning:M.filter(r=>r.void).length, voidEvening:E.filter(r=>r.void).length };
 }
 function receiptSummaryHtml(s){
   return `
@@ -2035,7 +2147,8 @@ function receiptSummaryHtml(s){
     <div class="rs-card"><div class="rs-lbl">إجمالى التوريد الصباحى</div><div class="rs-val" id="rs-total-morning">${fmt(s.totalMorning)}</div></div>
     <div class="rs-card"><div class="rs-lbl">إجمالى التوريد المسائى</div><div class="rs-val" id="rs-total-evening">${fmt(s.totalEvening)}</div></div>
     <div class="rs-card"><div class="rs-lbl">إجمالى الإيصالات الصباحى</div><div class="rs-val" id="rs-count-morning">${fmtNum(s.countMorning)}</div></div>
-    <div class="rs-card"><div class="rs-lbl">إجمالى الإيصالات المسائى</div><div class="rs-val" id="rs-count-evening">${fmtNum(s.countEvening)}</div></div>`;
+    <div class="rs-card"><div class="rs-lbl">إجمالى الإيصالات المسائى</div><div class="rs-val" id="rs-count-evening">${fmtNum(s.countEvening)}</div></div>
+    <div class="rs-card"><div class="rs-lbl">إيصالات لاغية (صباحى / مسائى)</div><div class="rs-val">${fmtNum(s.voidMorning)} / ${fmtNum(s.voidEvening)}</div></div>`;
 }
 function updateReceiptSummaryPanel(){
   const m = getCurrentMonth(); if(!m) return;
@@ -2085,39 +2198,11 @@ function closeEntryModal(){
   const modal = document.getElementById('entry-modal');
   if(modal) modal.style.display = 'none';
 }
-function confirmSaveFromModal(){
-  const m = getCurrentMonth(); if(!m || m.locked) return;
-  if(activeModalServiceIdx===null) return;
-
-  const amountVal = parseFloat(document.getElementById('modal-amount').value);
-  if(!amountVal || amountVal<=0){
-    alert('من فضلك أدخل مبلغًا أكبر من صفر — لا يمكن حفظ قيد بمبلغ صفر.');
-    return;
-  }
-
-  const sk = sessionKey();
-  const status = bookletStatus(m, sk);
-  if(!status.ok){
-    alert(status.reason==='finished' ? 'انتهى هذا الدفتر. من فضلك عرّف دفترًا جديدًا قبل المتابعة.' : 'لم يتم تعريف دفتر لهذه الفترة بعد. من فضلك عرّف دفترًا جديدًا أولاً.');
-    closeEntryModal();
-    return;
-  }
-
-  const dateVal = document.getElementById('re-date').value || todayIso();
-  const receiptNoVal = document.getElementById('re-receiptno').value.trim();
-  const groupVal = document.getElementById('re-group').value.trim();
-  if(!receiptNoVal){ alert('من فضلك أدخل رقم الإيصال.'); return; }
-
-  const bk = m.booklet[sk];
-  const bookletLabel = `${bk.start}-${bk.end}`;
-  const row = { date: dateVal, receiptNo: receiptNoVal, group: groupVal, booklet: bookletLabel, svc: Array(SERVICE_NAMES.length).fill(0), daily: '', notes: '' };
-  row.svc[activeModalServiceIdx] = amountVal;
-
-  if(sk==='evening'){ m.receiptLogEvening.push(row); } else { m.receiptLogMorning.push(row); }
-
-  bk.current = incrementReceiptNo(receiptNoVal);
+function newRid(){ return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function commitReceipt(m, sk, row, groupVal){
+  (sk==='evening' ? m.receiptLogEvening : m.receiptLogMorning).push(row);
+  bkOf(m, sk).current = incrementReceiptNo(row.receiptNo);
   m.lastGroup = groupVal;
-
   closeEntryModal();
   refreshEntryAvailability();
   updateLogWrap(sk);
@@ -2125,10 +2210,49 @@ function confirmSaveFromModal(){
   syncSupplyFromReceipts();
   scheduleAutoSave();
 }
+function entryCommon(){
+  const m = getCurrentMonth(); if(!m || m.locked) return null;
+  const sk = sessionKey();
+  const status = bookletStatus(m, sk);
+  if(!status.ok){
+    alert(status.reason==='finished' ? 'انتهى هذا الدفتر. من فضلك عرّف دفترًا جديدًا قبل المتابعة.' : 'لم يتم تعريف دفتر لهذه الفترة بعد. من فضلك عرّف دفترًا جديدًا أولاً.');
+    closeEntryModal(); return null;
+  }
+  const receiptNo = document.getElementById('re-receiptno').value.trim();
+  if(!receiptNo){ alert('من فضلك أدخل رقم الإيصال.'); return null; }
+  const bk = bkOf(m, sk);
+  return { m, sk, receiptNo, group: document.getElementById('re-group').value.trim(),
+    date: document.getElementById('re-date').value || todayIso(), booklet: `${bk.start}-${bk.end}` };
+}
+function confirmSaveFromModal(){
+  const m0 = getCurrentMonth(); if(!m0 || m0.locked) return;
+  if(activeModalServiceIdx===null) return;
+  const amountVal = parseFloat(document.getElementById('modal-amount').value);
+  if(!amountVal || amountVal<=0){ alert('من فضلك أدخل مبلغًا أكبر من صفر — لا يمكن حفظ قيد بمبلغ صفر.'); return; }
+  const c = entryCommon(); if(!c) return;
+  const row = { rid:newRid(), by:CU.id, byName:CU.name, date:c.date, receiptNo:c.receiptNo, group:c.group, booklet:c.booklet, svc:Array(SERVICE_NAMES.length).fill(0), daily:'', notes:'' };
+  row.svc[activeModalServiceIdx] = amountVal;
+  // كل إيصال يُضاف له طابع شهداء (5 ج.م افتراضيًا) فى عمود "شهداء" — إلا لو كان البند المُدخل هو "شهداء" نفسه
+  const mi = SERVICE_NAMES.findIndex(n=>String(n).trim()==='شهداء');
+  if(mi>-1 && mi!==activeModalServiceIdx){
+    const mp = SERVICE_MARTYR_PRICES[SERVICE_NAMES[activeModalServiceIdx]];
+    row.svc[mi] = (mp!==undefined && mp!==null && mp!=='' && !isNaN(mp)) ? Number(mp) : 5;
+  }
+  commitReceipt(c.m, c.sk, row, c.group);
+}
+function saveVoidReceipt(){
+  const c = entryCommon(); if(!c) return;
+  if(!confirm(`تسجيل الإيصال رقم ${c.receiptNo} كإيصال لاغى؟\nلن يُضاف له أى مبلغ ولا طابع شهداء، وسيُنقل الدفتر للرقم التالى.`)) return;
+  const row = { rid:newRid(), by:CU.id, byName:CU.name, void:true, date:c.date, receiptNo:c.receiptNo, group:c.group, booklet:c.booklet, svc:Array(SERVICE_NAMES.length).fill(0), daily:'', notes:'إيصال لاغى' };
+  commitReceipt(c.m, c.sk, row, c.group);
+}
 
 function removeWideLogRow(which, idx){
   const m = getCurrentMonth(); if(!m || m.locked) return;
   const arr = which==='morning' ? m.receiptLogMorning : m.receiptLogEvening;
+  if(!arr[idx] || !canSeeRow(arr[idx])) return;
+  if(!confirm('حذف هذا القيد نهائيًا؟')) return;
+  if(arr[idx].rid) DELETED_RIDS.add(arr[idx].rid);
   arr.splice(idx,1);
   updateLogWrap(which);
   updateReceiptSummaryPanel();
@@ -2527,20 +2651,22 @@ function exportTreasuryToExcelPlain(){
 
 /* تجميع السجلين (الصباحى والمسائى) إلى أعمدة توريد/إيصالات لكل بند، ومزامنتها تلقائيًا مع شيت توريد وإيصالات
    (لا تُعدَّل إلا البنود التى لها قيود مُدخلة بالفعل، حفاظًا على أى قيم أخرى أُدخلت يدويًا) */
+function recomputeSupply(m){
+  const ns = m.supply.map(r=>[r[0], r[1], r[2], r[3], r[4]]);
+  SERVICE_NAMES.forEach((name,idx)=>{
+    const mc = m.receiptLogMorning.filter(r=>(Number(r.svc[idx])||0)>0).length;
+    const ec = m.receiptLogEvening.filter(r=>(Number(r.svc[idx])||0)>0).length;
+    if(mc===0 && ec===0) return;
+    const ma = m.receiptLogMorning.reduce((s,r)=> s + (Number(r.svc[idx])||0), 0);
+    const ea = m.receiptLogEvening.reduce((s,r)=> s + (Number(r.svc[idx])||0), 0);
+    const ri = ns.findIndex(r=>r[0]===name);
+    if(ri>-1) ns[ri] = [name, ma, ea, mc, ec]; else ns.push([name, ma, ea, mc, ec]);
+  });
+  m.supply = ns;
+}
 function syncSupplyFromReceipts(){
   const m = getCurrentMonth(); if(!m || m.locked) return;
-  const newSupply = m.supply.map(r=>[r[0], r[1], r[2], r[3], r[4]]);
-  SERVICE_NAMES.forEach((name,idx)=>{
-    const morningCount = m.receiptLogMorning.filter(r=>(Number(r.svc[idx])||0)>0).length;
-    const eveningCount = m.receiptLogEvening.filter(r=>(Number(r.svc[idx])||0)>0).length;
-    if(morningCount===0 && eveningCount===0) return; // لا يوجد قيد بعد لهذا البند، اترك القيمة كما هى
-    const morningAmt = m.receiptLogMorning.reduce((s,r)=> s + (Number(r.svc[idx])||0), 0);
-    const eveningAmt = m.receiptLogEvening.reduce((s,r)=> s + (Number(r.svc[idx])||0), 0);
-    const rowIdx = newSupply.findIndex(r=>r[0]===name);
-    if(rowIdx>-1){ newSupply[rowIdx] = [name, morningAmt, eveningAmt, morningCount, eveningCount]; }
-    else { newSupply.push([name, morningAmt, eveningAmt, morningCount, eveningCount]); }
-  });
-  m.supply = newSupply;
+  recomputeSupply(m);
   if(currentSheet==='supply') renderSheet();
 }
 
@@ -3694,7 +3820,329 @@ function clearPrintFit(){
 window.addEventListener('beforeprint', applyPrintFit);
 window.addEventListener('afterprint', clearPrintFit);
 
-init();
+/* =====================================================================
+   المستخدمون والصلاحيات + دعم الموبايل + الإيصال اللاغى
+   ملاحظة: الصلاحيات هنا تُطبَّق داخل الصفحة (واجهة)؛ الحماية الكاملة على مستوى
+   قاعدة البيانات تحتاج Firebase Authentication + Firestore Rules.
+   ===================================================================== */
+const USERS_KEY = 'sohag_fund_users_v1', SESSION_KEY = 'sohag_session_v1';
+FS_DOCS[USERS_KEY] = 'users_v1';
+const PERMS = [
+  ['page_xrevenue','الإيرادات وصافى التوزيع'],['page_xexpense','المنصرف'],['page_xbank','توريد البنك'],
+  ['page_supply','توريد وإيصالات'],['page_people','توزيع الأشخاص'],['page_treasury','إيرادات الخزنة'],
+  ['page_services','إدارة الخدمات والأسعار'],
+  ['entry_morning','إدخال التوريد — الفترة الصباحية'],['entry_evening','إدخال التوريد — الفترة المسائية'],
+  ['see_all_entries','رؤية إدخالات كل المستخدمين فى سجل الفترة'],
+  ['edit_data','تعديل البيانات (بدونها: عرض فقط)'],
+  ['manage_months','إضافة / تعديل / حذف الشهور'],['reset_all','حذف كل البيانات']
+];
+const PAGE_PERM = { xrevenue:'page_xrevenue', xexpense:'page_xexpense', xbank:'page_xbank', supply:'page_supply', people:'page_people',
+  receiptEntryMorning:'entry_morning', receiptEntryEvening:'entry_evening', servicesManager:'page_services', treasuryRevenues:'page_treasury', usersManager:'manage_users' };
+const SHEET_ORDER = ['xrevenue','xexpense','xbank','supply','receiptEntryMorning','receiptEntryEvening','people','treasuryRevenues','servicesManager','usersManager'];
+const ROLE_LBL = { admin:'مدير', finance:'مدير شئون مالية', entry:'مدخل بيانات' };
+const RO_BTN = /(addRow|removeRow|triggerImport|addTreasuryRow|deleteTreasuryRow|addPeopleRow|deletePeopleRow|addPersonFromForm|addPeopleOfficial|deletePeopleOfficial|addClinicDept|deleteClinicDept|dismissClinicsMigrated|dismissIcuMigrated|openAddServiceModal|deleteServiceAction|restoreServiceAction)/;
+let USERS = [], CU = null;
+const DELETED_RIDS = new Set();
+
+/* ---- SHA-256 (JS صرف لتعمل على أى متصفح/اتصال) ---- */
+const __K = [], __H0 = [];
+(function(){ const pr=[]; for(let c=2;pr.length<64;c++){ if(pr.every(p=>c%p)) pr.push(c); }
+  pr.forEach(p=>__K.push((Math.cbrt(p)%1)*4294967296|0)); pr.slice(0,8).forEach(p=>__H0.push((Math.sqrt(p)%1)*4294967296|0)); })();
+function sha256(msg){
+  const rr=(x,n)=>(x>>>n)|(x<<(32-n)); const b=unescape(encodeURIComponent(msg)); const l=b.length;
+  const n=(((l+8)>>6)+1)*16, w=new Array(n).fill(0);
+  for(let i=0;i<l;i++) w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+  w[l>>2]|=0x80<<(24-(l%4)*8); w[n-1]=l*8;
+  const H=__H0.slice();
+  for(let i=0;i<n;i+=16){
+    const x=w.slice(i,i+16);
+    for(let t=16;t<64;t++){ const a=x[t-15], c=x[t-2]; x[t]=(x[t-16]+(rr(a,7)^rr(a,18)^(a>>>3))+x[t-7]+(rr(c,17)^rr(c,19)^(c>>>10)))|0; }
+    let [a,b2,c,d,e,f,g,h]=H;
+    for(let t=0;t<64;t++){
+      const t1=(h+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+__K[t]+x[t])|0;
+      const t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b2)^(a&c)^(b2&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+function hashPw(pw, salt){ let h = pw; for(let i=0;i<1500;i++) h = sha256(salt+':'+h); return h; }
+
+/* ---- الصلاحيات ---- */
+function has(k){ return !!CU && (CU.role==='admin' || !!(CU.perms && CU.perms[k])); }
+function hasAnyPage(){ return PERMS.slice(0,7).some(p=>has(p[0])); }
+function canSheet(k){ return has(PAGE_PERM[k]); }
+function canSeeRow(r){ return !!CU && (has('see_all_entries') || r.by===CU.id); }
+function defPerms(role, sess){
+  const p = {};
+  if(role==='finance') ['page_xrevenue','page_xexpense','page_xbank','page_supply','page_people','page_treasury','page_services','edit_data'].forEach(k=>p[k]=true);
+  if(role==='entry') p[sess==='evening' ? 'entry_evening' : 'entry_morning'] = true;
+  return p;
+}
+function bkOf(m, sk){
+  m.booklets = m.booklets || {};
+  const mine = (m.booklets[CU.id] = m.booklets[CU.id] || {});
+  if(!mine[sk]){
+    if(has('see_all_entries') && has('edit_data')){ m.booklet = m.booklet || {}; return m.booklet[sk] || (m.booklet[sk] = {start:null,end:null,current:null}); }
+    mine[sk] = {start:null,end:null,current:null};
+  }
+  return mine[sk];
+}
+const LOGKEYS = ['receiptLogMorning','receiptLogEvening'];
+function prepMonths(){
+  MONTHS.forEach(m=>{
+    if(!m.booklets || typeof m.booklets!=='object') m.booklets = {};
+    LOGKEYS.forEach((k,ki)=>{ if(!Array.isArray(m[k])) m[k]=[]; m[k].forEach((r,i)=>{ if(!r.rid) r.rid = 'L'+m.id+(ki?'e':'m')+i; }); });
+  });
+  if(CU && !has('see_all_entries')){
+    MONTHS.forEach(m=>{
+      LOGKEYS.forEach(k=>{ m[k] = m[k].filter(r=>r.by===CU.id); });
+      const mine = m.booklets[CU.id]; m.booklets = mine ? {[CU.id]:mine} : {};
+    });
+  }
+}
+function mergeMonths(local, remote, restricted){
+  const me = CU.id;
+  remote.forEach(m=>LOGKEYS.forEach((k,ki)=>(m[k]||[]).forEach((r,i)=>{ if(!r.rid) r.rid='L'+m.id+(ki?'e':'m')+i; })));
+  if(restricted){
+    // مدخل البيانات: كل شىء من السحابة كما هو، ما عدا إدخالاته هو ودفتره فقط
+    remote.forEach(rm=>{
+      const lm = local.find(x=>x.id===rm.id); if(!lm || rm.locked) return;
+      let changed = false;
+      LOGKEYS.forEach(k=>{
+        const L = (lm[k]||[]).filter(r=>r.by===me), R = (rm[k]||[]).filter(r=>r.by===me);
+        if(JSON.stringify(L)!==JSON.stringify(R)){ changed = true; rm[k] = (rm[k]||[]).filter(r=>r.by!==me).concat(L); }
+      });
+      rm.booklets = rm.booklets || {};
+      if(lm.booklets && lm.booklets[me]) rm.booklets[me] = lm.booklets[me];
+      if(changed) recomputeSupply(rm);
+    });
+    return remote;
+  }
+  local.forEach(m=>{
+    const rm = remote.find(x=>x.id===m.id); if(!rm) return;
+    let added = false;
+    LOGKEYS.forEach(k=>{
+      const ids = new Set((m[k]||[]).map(r=>r.rid));
+      const extra = (rm[k]||[]).filter(r=>!ids.has(r.rid) && !DELETED_RIDS.has(r.rid));
+      if(extra.length){ m[k] = (m[k]||[]).concat(extra); added = true; }
+    });
+    const b = Object.assign({}, m.booklets||{}, rm.booklets||{});
+    if(m.booklets && m.booklets[me]) b[me] = m.booklets[me];
+    m.booklets = b;
+    if(added && !m.locked) recomputeSupply(m);
+  });
+  return local;
+}
+
+/* ---- التنقل والواجهة ---- */
+function toggleNav(){ document.body.classList.toggle('nav-open'); }
+function landOnAllowed(){
+  if(!CU) return;
+  if(!hasAnyPage()){
+    const open = MONTHS.filter(m=>!m.locked), m = open[open.length-1] || MONTHS[MONTHS.length-1];
+    if(m){ currentMonthId = m.id; openMonths.add(m.id); }
+  }
+  if(!canSheet(currentSheet)){ const k = SHEET_ORDER.find(canSheet); if(k) currentSheet = k; }
+}
+function applyPermsUI(){
+  const sh = (id,v)=>{ const e=document.getElementById(id); if(e) e.style.display = v ? '' : 'none'; };
+  sh('add-month-btn',has('manage_months')); sh('services-nav-btn',has('page_services')); sh('treasury-nav-btn',has('page_treasury'));
+  sh('users-nav-btn',has('manage_users')); sh('reset-btn',has('reset_all'));
+  const ub = document.getElementById('user-box');
+  if(ub && CU) ub.innerHTML = `<div><b>👤 ${escapeHtml(CU.name)}</b>${ROLE_LBL[CU.role]||''}</div><button class="tiny-btn" onclick="logout()">🚪 خروج</button>`;
+}
+function afterRender(){
+  applyPermsUI();
+  const ro = !!CU && !has('edit_data') && !/^receiptEntry/.test(currentSheet) && currentSheet!=='usersManager';
+  document.body.classList.toggle('ro-mode', ro);
+  if(!ro) return;
+  document.querySelectorAll('#sheet-container input,#sheet-container select,#sheet-container textarea').forEach(el=>{
+    el.readOnly = true; if(el.type==='checkbox'||el.type==='file'||el.tagName==='SELECT') el.disabled = true;
+  });
+  document.querySelectorAll('#sheet-container button').forEach(b=>{ if(RO_BTN.test(b.getAttribute('onclick')||'')) b.style.display='none'; });
+}
+function logCardsHtml(filtered, editableSession){
+  const list = filtered.slice().reverse().slice(0,60);
+  if(!list.length) return '<div class="log-cards"><div class="lc-empty">لا توجد قيود بعد</div></div>';
+  return '<div class="log-cards">' + list.map(({r,i})=>{
+    const items = SERVICE_NAMES.map((n,ci)=>[n,Number(r.svc[ci])||0]).filter(x=>x[1]>0);
+    const tot = items.reduce((s,x)=>s+x[1],0);
+    return `<div class="lc ${r.void?'lc-void':''}"><div class="lc-top"><b>${escapeHtml(r.receiptNo)}</b>${r.void?'<span class="lc-badge">لاغى</span>':''}<span class="lc-date">${escapeHtml(r.date)}</span>${editableSession?`<button class="btn-er" onclick="removeWideLogRow('${editableSession}',${i})">✕</button>`:''}</div>`
+      + (r.void ? '' : `<div class="lc-items">${items.map(([n,v])=>`<span>${escapeHtml(n)}: <b>${fmtNum(v)}</b></span>`).join('')}</div><div class="lc-tot">الإجمالى ${fmt(tot)}</div>`)
+      + (has('see_all_entries') && r.byName ? `<div class="lc-by">👤 ${escapeHtml(r.byName)}</div>` : '') + '</div>';
+  }).join('') + (filtered.length>60 ? `<div class="lc-empty">يُعرض آخر 60 قيدًا — الجدول الكامل على الشاشة الكبيرة</div>` : '') + '</div>';
+}
+
+/* ---- تسجيل الدخول ---- */
+async function loadUsers(){
+  if(fsDb){
+    try{ const s = await fsDb.collection(FS_COLLECTION).doc('users_v1').get(); USERS = (s.exists && s.data().json) ? JSON.parse(s.data().json) : []; }
+    catch(e){ return false; }
+  } else { try{ USERS = JSON.parse(localStorage.getItem(USERS_KEY)||'[]'); }catch(e){ USERS = []; } }
+  if(!Array.isArray(USERS)) USERS = [];
+  return true;
+}
+function saveUsers(){ return storageSet(USERS_KEY, JSON.stringify(USERS)); }
+function authMsg(t){ const e=document.getElementById('auth-msg'); if(e) e.textContent = t||''; }
+function showAuth(mode){
+  document.getElementById('auth-screen').style.display = 'flex';
+  const sub = document.getElementById('auth-sub'), body = document.getElementById('auth-body');
+  const ent = 'onkeydown="if(event.key===\'Enter\')';
+  authMsg('');
+  if(mode==='error'){ sub.textContent='تعذر الاتصال بقاعدة البيانات'; body.innerHTML='<button class="btn btn-p" onclick="boot()">🔄 إعادة المحاولة</button>'; }
+  else if(mode==='setup'){
+    sub.textContent = 'أول تشغيل — أنشئ حساب المدير';
+    body.innerHTML = `<label>الاسم</label><input id="a-name"><label>اسم المستخدم</label><input id="a-user" dir="ltr" autocapitalize="none"><label>كلمة المرور</label><input id="a-pass" type="password" dir="ltr"><label>تأكيد كلمة المرور</label><input id="a-pass2" type="password" dir="ltr" ${ent}doSetup()"><button class="btn btn-p" onclick="doSetup()">إنشاء الحساب والدخول</button>`;
+  } else {
+    sub.textContent = 'تسجيل الدخول';
+    body.innerHTML = `<label>اسم المستخدم</label><input id="a-user" dir="ltr" autocapitalize="none" autocomplete="username"><label>كلمة المرور</label><input id="a-pass" type="password" dir="ltr" autocomplete="current-password" ${ent}doLogin()"><button class="btn btn-p" onclick="doLogin()">دخول</button>`;
+  }
+}
+async function boot(){
+  const sb = document.getElementById('sidebar');
+  if(sb && !sb._nav){ sb._nav = true; sb.addEventListener('click',e=>{ if(e.target.closest('.sheet-btn,#services-nav-btn,#treasury-nav-btn,#users-nav-btn')) document.body.classList.remove('nav-open'); }); }
+  if(!(await loadUsers())){ showAuth('error'); return; }
+  if(!USERS.length){ showAuth('setup'); return; }
+  let s = null; try{ s = JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){}
+  const u = s && USERS.find(x=>x.id===s.id && x.active!==false && x.hash===s.h);
+  if(u) startApp(u); else showAuth('login');
+}
+async function doSetup(){
+  const g = id=>document.getElementById(id).value, name=g('a-name').trim(), un=g('a-user').trim().toLowerCase(), pw=g('a-pass');
+  if(!name||!un) return authMsg('أدخل الاسم واسم المستخدم.');
+  if(/\s/.test(un)) return authMsg('اسم المستخدم بدون مسافات.');
+  if(pw.length<4) return authMsg('كلمة المرور 4 أحرف على الأقل.');
+  if(pw!==g('a-pass2')) return authMsg('كلمتا المرور غير متطابقتين.');
+  if(!(await loadUsers())) return authMsg('تعذر الاتصال — حاول مرة أخرى.');
+  if(USERS.length){ showAuth('login'); return authMsg('يوجد حساب مدير بالفعل — سجّل الدخول.'); }
+  const salt = newRid();
+  USERS = [{ id:'u'+newRid(), username:un, name, role:'admin', salt, hash:hashPw(pw,salt), active:true, perms:{} }];
+  if(!(await saveUsers())){ USERS=[]; return authMsg('تعذر حفظ الحساب.'); }
+  startApp(USERS[0]);
+}
+async function doLogin(){
+  const un = document.getElementById('a-user').value.trim().toLowerCase(), pw = document.getElementById('a-pass').value;
+  authMsg('...');
+  await new Promise(r=>setTimeout(r,30));
+  const u = USERS.find(x=>x.username===un);
+  if(!u || u.active===false || hashPw(pw,u.salt)!==u.hash) return authMsg(u && u.active===false ? 'هذا الحساب موقوف — تواصل مع المدير.' : 'اسم المستخدم أو كلمة المرور غير صحيحة.');
+  startApp(u);
+}
+async function startApp(u){
+  CU = u;
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({id:u.id,h:u.hash})); }catch(e){}
+  document.getElementById('auth-screen').style.display = 'none';
+  applyPermsUI(); startUsersSync();
+  await init();
+}
+function logout(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} location.reload(); }
+function startUsersSync(){
+  if(!fsDb) return;
+  fsDb.collection(FS_COLLECTION).doc('users_v1').onSnapshot(snap=>{
+    if(!snap.exists || !snap.data().json) return;
+    let arr; try{ arr = JSON.parse(snap.data().json); }catch(e){ return; }
+    if(!Array.isArray(arr) || JSON.stringify(arr)===JSON.stringify(USERS)) return;
+    USERS = arr;
+    const me = USERS.find(u=>u.id===CU.id);
+    if(!me || me.active===false || me.hash!==CU.hash){ alert('تم تعديل حسابك أو إيقافه. سجّل الدخول مرة أخرى.'); logout(); return; }
+    if(JSON.stringify(me.perms)!==JSON.stringify(CU.perms) || me.role!==CU.role){ location.reload(); return; }
+    CU = me;
+  });
+}
+
+/* ---- شاشة إدارة المستخدمين ---- */
+function openUsersManager(){ if(!canSheet('usersManager')) return; currentSheet='usersManager'; renderSidebar(); renderSheet(); }
+function permSummary(u){
+  if(u.role==='admin') return 'كل الصلاحيات';
+  const on = PERMS.filter(p=>u.perms && u.perms[p[0]]).map(p=>p[1]);
+  return on.length ? on.join(' • ') : 'لا توجد صلاحيات';
+}
+function renderUsersSheet(){
+  const rows = USERS.map(u=>`<tr>
+    <td style="font-weight:800">${escapeHtml(u.name)}</td><td dir="ltr" style="text-align:right">${escapeHtml(u.username)}</td>
+    <td>${ROLE_LBL[u.role]||''}</td><td style="white-space:normal;min-width:200px;font-size:.72rem">${escapeHtml(permSummary(u))}</td>
+    <td><span class="pill ${u.active===false?'off':''}">${u.active===false?'موقوف':'نشط'}</span></td>
+    <td style="white-space:nowrap"><button class="btn btn-o btn-sm" onclick="openUserModal('${u.id}')">🔑 الصلاحيات</button>
+      <button class="btn btn-o btn-sm" onclick="resetUserPw('${u.id}')">🔒 كلمة المرور</button>
+      ${u.id===CU.id?'':`<button class="btn btn-o btn-sm" onclick="toggleUserActive('${u.id}')">${u.active===false?'▶ تفعيل':'⏸ إيقاف'}</button><button class="btn-er" onclick="deleteUser('${u.id}')">🗑</button>`}</td></tr>`).join('');
+  return `<div class="sheet-card"><h2>➕ إضافة مستخدم</h2><div class="um-form" style="margin-top:12px">
+      <div><label>الاسم</label><input id="nu-name"></div>
+      <div><label>اسم المستخدم</label><input id="nu-user" dir="ltr" autocapitalize="none"></div>
+      <div><label>كلمة المرور</label><input id="nu-pass" type="text" dir="ltr" autocomplete="off"></div>
+      <div><label>النوع</label><select id="nu-role" onchange="document.getElementById('nu-sess-w').style.display=this.value==='entry'?'':'none'"><option value="entry">مدخل بيانات</option><option value="finance">مدير شئون مالية</option><option value="admin">مدير</option></select></div>
+      <div id="nu-sess-w"><label>الفترة (لمدخل البيانات)</label><select id="nu-sess"><option value="morning">☀ الصباحية</option><option value="evening">🌙 المسائية</option></select></div>
+    </div><button class="btn btn-p" onclick="addUser()">➕ إضافة</button></div>
+    <div class="sheet-card"><h2>👥 المستخدمون (${USERS.length})</h2><div style="overflow-x:auto;margin-top:12px"><table class="tbl"><thead><tr><th>الاسم</th><th>المستخدم</th><th>النوع</th><th>الصلاحيات</th><th>الحالة</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="x-note" style="margin-top:12px">• مدخل البيانات يرى إدخالاته هو فقط. • مدير الشئون المالية يدخل كل الصفحات عدا الصباحية والمسائية. • المدير يملك كل الصلاحيات ويمكنه منح أى صلاحية أو منعها عبر زر «🔑 الصلاحيات».</div></div>`;
+}
+async function addUser(){
+  const g = id=>document.getElementById(id).value;
+  const name=g('nu-name').trim(), un=g('nu-user').trim().toLowerCase(), pw=g('nu-pass'), role=g('nu-role'), sess=g('nu-sess');
+  if(!name||!un) return alert('أدخل الاسم واسم المستخدم.');
+  if(/\s/.test(un)) return alert('اسم المستخدم بدون مسافات.');
+  if(pw.length<4) return alert('كلمة المرور 4 أحرف على الأقل.');
+  if(USERS.some(u=>u.username===un)) return alert('اسم المستخدم مستخدم بالفعل.');
+  const salt = newRid();
+  USERS.push({ id:'u'+newRid(), username:un, name, role, salt, hash:hashPw(pw,salt), active:true, perms: role==='admin' ? {} : defPerms(role,sess) });
+  if(!(await saveUsers())){ USERS.pop(); return alert('تعذر الحفظ — تحقق من الاتصال.'); }
+  renderSheet(); toastSaved('✔ تمت إضافة المستخدم');
+}
+function openUserModal(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  document.getElementById('user-modal-box').innerHTML = `<div class="entry-modal-title">🔑 ${escapeHtml(u.name)}</div>
+    <label style="font-size:.72rem;font-weight:800;color:var(--tm)">النوع</label>
+    <select id="um-role" style="width:100%;border:1.5px solid var(--b);border-radius:10px;padding:11px;font-family:inherit;font-size:16px;font-weight:700;margin:5px 0" onchange="umRoleChange(this.value)">${Object.keys(ROLE_LBL).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_LBL[r]}</option>`).join('')}</select>
+    <div id="um-note" class="x-note" style="display:${u.role==='admin'?'block':'none'}">المدير لديه كل الصلاحيات تلقائيًا.</div>
+    <div class="perm-list" id="um-perms">${PERMS.map(p=>`<label><input type="checkbox" value="${p[0]}" ${(u.role==='admin'||(u.perms&&u.perms[p[0]]))?'checked':''} ${u.role==='admin'?'disabled':''}> ${p[1]}</label>`).join('')}</div>
+    <div class="entry-modal-actions"><button class="btn btn-ok" onclick="saveUserEdit('${u.id}')">💾 حفظ</button><button class="btn btn-o" onclick="closeUserModal()">إلغاء</button></div>`;
+  document.getElementById('user-modal').style.display='flex';
+}
+function umRoleChange(role){
+  const d = defPerms(role,'morning');
+  document.getElementById('um-note').style.display = role==='admin' ? 'block':'none';
+  document.querySelectorAll('#um-perms input').forEach(i=>{ i.disabled = role==='admin'; i.checked = role==='admin' || !!d[i.value]; });
+}
+function closeUserModal(){ document.getElementById('user-modal').style.display='none'; }
+function activeAdmins(){ return USERS.filter(u=>u.role==='admin' && u.active!==false); }
+async function saveUserEdit(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const role = document.getElementById('um-role').value;
+  if(u.role==='admin' && role!=='admin' && activeAdmins().length<=1) return alert('لا يمكن تغيير نوع آخر مدير فى النظام.');
+  const old = JSON.stringify([u.role,u.perms]);
+  u.role = role; u.perms = {};
+  if(role!=='admin') document.querySelectorAll('#um-perms input').forEach(i=>{ if(i.checked) u.perms[i.value]=true; });
+  if(!(await saveUsers())){ const o=JSON.parse(old); u.role=o[0]; u.perms=o[1]; return alert('تعذر الحفظ.'); }
+  if(u.id===CU.id){ CU=u; }
+  closeUserModal(); renderSheet(); toastSaved('✔ تم حفظ الصلاحيات');
+}
+async function resetUserPw(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const pw = prompt('كلمة المرور الجديدة للمستخدم «'+u.name+'» (4 أحرف على الأقل):'); if(pw===null) return;
+  if(pw.length<4) return alert('كلمة المرور قصيرة.');
+  const old = [u.salt,u.hash]; u.salt = newRid(); u.hash = hashPw(pw,u.salt);
+  if(!(await saveUsers())){ u.salt=old[0]; u.hash=old[1]; return alert('تعذر الحفظ.'); }
+  if(u.id===CU.id){ CU=u; try{ localStorage.setItem(SESSION_KEY, JSON.stringify({id:u.id,h:u.hash})); }catch(e){} }
+  toastSaved('✔ تم تغيير كلمة المرور');
+}
+async function toggleUserActive(id){
+  const u = USERS.find(x=>x.id===id); if(!u || u.id===CU.id) return;
+  if(u.role==='admin' && u.active!==false && activeAdmins().length<=1) return alert('لا يمكن إيقاف آخر مدير.');
+  const was = u.active; u.active = (u.active===false);
+  if(!(await saveUsers())){ u.active = was; return alert('تعذر الحفظ.'); }
+  renderSheet();
+}
+async function deleteUser(id){
+  const u = USERS.find(x=>x.id===id); if(!u || u.id===CU.id) return;
+  if(u.role==='admin' && activeAdmins().length<=1) return alert('لا يمكن حذف آخر مدير.');
+  if(!confirm('حذف المستخدم «'+u.name+'»؟ (إدخالاته السابقة تبقى محفوظة)')) return;
+  const bak = USERS.slice(); USERS = USERS.filter(x=>x.id!==id);
+  if(!(await saveUsers())){ USERS = bak; return alert('تعذر الحفظ.'); }
+  renderSheet();
+}
+
+boot();
 </script>
 
 </body>
