@@ -385,6 +385,76 @@ body.ro-mode #sheet-container .cell-input{background:transparent;pointer-events:
   .colf-overlay{max-width:92vw}
 }
 @media print{.log-cards,.topbar,.nav-scrim,.auth-screen{display:none!important}.wl-table{display:block!important}}
+
+.void-tile{background:#fdf0ee;border-color:#f1c7c1;color:var(--er);font-weight:900}
+.void-tile:hover{border-color:var(--er)}
+@media(max-width:900px){
+  .content-header{display:none}
+  .main-content{padding:8px 8px 90px}
+  .hide-m,.ef-hint{display:none!important}
+  .sheet-card{padding:10px;margin-bottom:12px}
+  .sheet-card-head{margin-bottom:8px}
+  .sheet-card h2{font-size:.82rem}
+  .entry-form-grid{gap:8px;margin-bottom:8px}
+  .entry-form-grid .ef-field:nth-child(2){display:none}
+  .entry-form-grid .ef-field:nth-child(4){grid-column:1/-1}
+  .entry-form-grid .cell-input{min-height:44px;padding:8px!important}
+  .booklet-panel{padding:8px 10px;margin-bottom:10px;gap:8px}
+  .booklet-info{font-size:.72rem;flex:1 1 100%}
+  .booklet-panel .btn{flex:1 1 100%}
+  .service-grid{gap:7px}
+  .service-btn{min-height:50px;padding:8px 4px;font-size:.82rem}
+  .void-tile{grid-column:1/-1;min-height:46px}
+  .rs-card{padding:9px}.rs-lbl{min-height:0;margin-bottom:3px}.rs-val{font-size:.85rem}
+  .tbl{font-size:.8rem}
+  .save-toast{bottom:14px}
+}
+
+.m-strip{display:none}
+.svc-search{width:100%;border:1.5px solid var(--b);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:16px;font-weight:700;margin-bottom:10px;background:#fff}
+@media(max-width:900px){
+  .m-strip{display:flex;align-items:center;gap:6px;position:sticky;top:62px;z-index:30;background:#fff;border:1.5px solid var(--b);border-radius:12px;padding:6px 8px;margin-bottom:8px;box-shadow:0 3px 10px rgba(11,61,58,.12)}
+  .m-strip div{flex:1;text-align:center;line-height:1.25;min-width:0}
+  .m-strip span{display:block;font-size:.6rem;font-weight:700;color:var(--tm)}
+  .m-strip b{font-size:1rem;font-weight:900;color:var(--p)}
+  .m-strip .btn{min-height:38px;padding:6px 10px;flex-shrink:0}
+  .receipt-summary-grid{grid-template-columns:1fr 1fr 1fr!important}
+  .rs-lbl{font-size:.58rem}
+}
+
+.numpad{display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.numpad button{font-family:inherit;font-size:1.5rem;font-weight:900;color:var(--p);background:var(--s2);border:1.5px solid var(--b);border-radius:14px;min-height:56px;cursor:pointer;touch-action:manipulation}
+.numpad button:active{background:var(--a);color:#fff;border-color:var(--a)}
+.numpad .np-c{grid-column:1/-1;min-height:44px;font-size:.9rem;color:var(--er);background:#fdf0ee;border-color:#f1c7c1}
+@media(pointer:coarse){
+  .numpad{display:grid}
+  .entry-modal-box{max-height:94vh;overflow-y:auto}
+  .modal-amount-input{caret-color:transparent}
+  .entry-modal-hint{display:none}
+  .entry-modal-title{margin-bottom:10px;padding-bottom:10px}
+  .entry-modal-actions .btn{min-height:56px;font-size:1rem}
+}
+
+@media(max-width:900px){
+  .service-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .service-btn{min-height:46px;padding:5px 3px;font-size:.74rem;line-height:1.25;border-radius:10px;word-break:break-word;display:flex;align-items:center;justify-content:center;text-align:center}
+  .void-tile{min-height:40px;font-size:.82rem}
+  .svc-search{padding:9px 12px;margin-bottom:7px}
+  .entry-form-grid{gap:6px;margin-bottom:6px}
+  .entry-form-grid .ef-field label{font-size:.66rem;margin-bottom:2px}
+  .entry-form-grid .cell-input{min-height:40px}
+  .entry-form-grid .ef-field:nth-child(4){grid-column:1/-1}
+  .sheet-card-head h2{font-size:.78rem}
+  .booklet-panel{flex-direction:row;padding:6px 8px;margin-bottom:7px}
+  .booklet-info{flex:1 1 0;font-size:.66rem;line-height:1.4}
+  .booklet-panel .btn{flex:0 0 auto;min-height:36px;padding:6px 10px;font-size:.7rem}
+}
+
+@media(max-width:900px){
+  .service-grid{grid-template-columns:repeat(6,1fr);gap:4px}
+  .service-btn{min-height:50px;padding:3px 1px;font-size:.6rem;line-height:1.2;border-radius:8px;font-weight:800;overflow-wrap:anywhere;hyphens:auto}
+  .void-tile{grid-column:1/-1;min-height:38px;font-size:.8rem}
+}
 </style>
 </head>
 <body>
@@ -1631,6 +1701,7 @@ function refreshEntryAvailability(){
   const infoEl = document.getElementById('booklet-info');
   const gridEl = document.getElementById('service-grid');
   const receiptInput = document.getElementById('re-receiptno');
+  updateMStrip();
   if(!infoEl) return;
   if(status.ok){
     infoEl.innerHTML = `📖 الدفتر الحالى (${receiptSelectedSession}): من <b>${escapeHtml(bk.start)}</b> إلى <b>${escapeHtml(bk.end)}</b> — الرقم التالى: <b>${escapeHtml(bk.current)}</b>`;
@@ -1697,20 +1768,22 @@ function renderReceiptEntrySheet(m, session){
       </div>`;
   }
 
-  const serviceButtons = SERVICE_NAMES.map((name,idx)=>
+  const voidTile = `<button class="service-btn void-tile" onclick="saveVoidReceipt()">🚫 إيصال لاغى</button>`;
+  const serviceButtons = voidTile + SERVICE_NAMES.map((name,idx)=>
     HIDDEN_SERVICES.includes(name) ? '' : `<button class="service-btn" data-svc-idx="${idx}" onclick="onServiceClick(${idx})" ondblclick="onServiceDblClick(${idx})">${escapeHtml(name)}</button>`
   ).join('') || '<span style="color:var(--tm);font-weight:700;font-size:.76rem">لا توجد خدمات بعد — أضِف خدمات من صفحة "⚙ إدارة الخدمات والأسعار"</span>';
 
   return `
+  <div class="m-strip no-print" id="m-strip"></div>
   <div class="sheet-card">
     <div class="sheet-card-head">
       <h2>${sessionIcon} شاشة إدخال التوريد السريع — الفترة ${sessionLabel}</h2>
-      ${has('page_services')?'<button class="btn btn-o btn-sm no-print" onclick="openServicesManager()">⚙ إدارة الخدمات والأسعار</button>':''}
+      ${has('page_services')?'<button class="btn btn-o btn-sm no-print hide-m" onclick="openServicesManager()">⚙ إدارة الخدمات والأسعار</button>':''}
     </div>
     <div class="entry-form-grid">
       <div class="ef-field">
         <label>التاريخ</label>
-        <input type="date" id="re-date" class="cell-input" style="text-align:center;border:1px solid var(--b)" value="${todayIso()}">
+        <input type="date" id="re-date" oninput="updateMStrip()" class="cell-input" style="text-align:center;border:1px solid var(--b)" value="${todayIso()}">
       </div>
       <div class="ef-field">
         <label>الفترة</label>
@@ -1728,10 +1801,11 @@ function renderReceiptEntrySheet(m, session){
 
     <div class="booklet-panel">
       <div class="booklet-info" id="booklet-info">—</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end"><button class="btn btn-void btn-sm no-print" onclick="saveVoidReceipt()">🚫 إيصال لاغى</button><button class="btn btn-p btn-sm no-print" onclick="openBookletModal()">📖 تعريف دفتر جديد</button></div>
+      <button class="btn btn-p btn-sm no-print" onclick="openBookletModal()">📖 تعريف دفتر جديد</button>
     </div>
 
-    <div class="ef-hint">👆 اضغط على اسم البند لفتح شاشة إدخال المبلغ، واضغط عليه مرة ثانية (أو مرتين متتاليتين) لحفظ القيد مباشرة.<br>➕ يُضاف تلقائيًا 5 ج.م فى عمود «شهداء» لكل إيصال. للإيصال الملغى استخدم «🚫 إيصال لاغى» (لا يُضاف له شهداء).</div>
+    <div class="ef-hint">👆 اضغط على اسم البند لفتح شاشة إدخال المبلغ، واضغط عليه مرة ثانية (أو مرتين متتاليتين) لحفظ القيد مباشرة. يُضاف تلقائيًا 5 ج.م فى «شهداء» لكل إيصال، أما «🚫 إيصال لاغى» فيُسجَّل بدون مبلغ ولا شهداء.</div>
+    <input type="search" id="svc-search" class="svc-search no-print" placeholder="🔍 ابحث عن بند..." oninput="filterServices(this.value)" autocomplete="off">
     <div class="service-grid" id="service-grid">${serviceButtons}</div>
   </div>
 
@@ -1752,7 +1826,8 @@ function renderReceiptEntrySheet(m, session){
     <div class="entry-modal-box">
       <div class="entry-modal-title" id="modal-service-name">—</div>
       <label style="display:block;font-size:.72rem;font-weight:800;color:var(--tm);margin-bottom:8px">المبلغ (ج.م)</label>
-      <input type="number" id="modal-amount" class="modal-amount-input" step="0.01" onkeydown="if(event.key==='Enter'){confirmSaveFromModal();} if(event.key==='Escape'){closeEntryModal();}">
+      <input type="text" id="modal-amount" class="modal-amount-input" inputmode="decimal" step="0.01" onkeydown="if(event.key==='Enter'){confirmSaveFromModal();} if(event.key==='Escape'){closeEntryModal();}">
+      <div class="numpad no-print" id="numpad">${['7','8','9','4','5','6','1','2','3','.','0','⌫'].map(k=>`<button type="button" onclick="np('${k}')">${k}</button>`).join('')}<button type="button" class="np-c" onclick="np('C')">مسح</button></div>
       <div class="entry-modal-actions">
         <button class="btn btn-ok" onclick="confirmSaveFromModal()">💾 حفظ</button>
         <button class="btn btn-o" onclick="closeEntryModal()">إلغاء</button>
@@ -2152,6 +2227,7 @@ function receiptSummaryHtml(s){
 }
 function updateReceiptSummaryPanel(){
   const m = getCurrentMonth(); if(!m) return;
+  updateMStrip();
   const s = computeReceiptSummary(m);
   const grid = document.getElementById('receipt-summary-grid');
   if(grid){ grid.innerHTML = receiptSummaryHtml(s); return; }
@@ -2189,8 +2265,11 @@ function openEntryModal(idx){
   const amountInput = document.getElementById('modal-amount');
   const price = SERVICE_PRICES[name];
   amountInput.value = (price!==undefined && price!==null && price!=='') ? price : '';
+  const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  amountInput.setAttribute('inputmode', coarse ? 'none' : 'decimal');
+  npFresh = amountInput.value !== '';
   modal.style.display = 'flex';
-  setTimeout(()=>{ amountInput.focus(); amountInput.select(); }, 30);
+  if(!coarse) setTimeout(()=>{ amountInput.focus(); amountInput.select(); }, 30);
 }
 function closeEntryModal(){
   activeModalServiceIdx = null;
@@ -2204,6 +2283,7 @@ function commitReceipt(m, sk, row, groupVal){
   bkOf(m, sk).current = incrementReceiptNo(row.receiptNo);
   m.lastGroup = groupVal;
   closeEntryModal();
+  toastSaved(row.void ? `✔ تم تسجيل الإيصال ${row.receiptNo} كلاغى` : `✔ تم حفظ الإيصال ${row.receiptNo}`);
   refreshEntryAvailability();
   updateLogWrap(sk);
   updateReceiptSummaryPanel();
@@ -4140,6 +4220,43 @@ async function deleteUser(id){
   const bak = USERS.slice(); USERS = USERS.filter(x=>x.id!==id);
   if(!(await saveUsers())){ USERS = bak; return alert('تعذر الحفظ.'); }
   renderSheet();
+}
+
+function filterServices(q){
+  q = String(q||'').trim();
+  document.querySelectorAll('#service-grid .service-btn:not(.void-tile)').forEach(b=>{ b.style.display = (!q || b.textContent.includes(q)) ? '' : 'none'; });
+}
+function updateMStrip(){
+  const el = document.getElementById('m-strip'); if(!el) return;
+  const m = getCurrentMonth(); if(!m || m.locked){ el.style.display='none'; return; }
+  const sk = sessionKey(), bk = bkOf(m, sk), status = bookletStatus(m, sk);
+  const day = (document.getElementById('re-date')||{}).value || todayIso();
+  const rows = (sk==='evening' ? m.receiptLogEvening : m.receiptLogMorning).filter(r=>canSeeRow(r) && r.date===day && !r.void);
+  let tot = 0; rows.forEach(r=>{ for(let c=0;c<SERVICE_NAMES.length;c++) tot += Number(r.svc[c])||0; });
+  el.innerHTML = `<div><span>الإيصال التالى</span><b>${status.ok ? escapeHtml(bk.current) : '—'}</b></div><div><span>إيصالات اليوم</span><b>${rows.length}</b></div><div><span>إجمالى اليوم</span><b>${fmtNum(tot)}</b></div><button class="btn btn-void btn-sm" onclick="undoLastReceipt()">↩ تراجع</button>`;
+}
+function undoLastReceipt(){
+  const m = getCurrentMonth(); if(!m || m.locked) return;
+  const sk = sessionKey(), arr = sk==='evening' ? m.receiptLogEvening : m.receiptLogMorning;
+  let idx = -1; for(let i=arr.length-1;i>=0;i--){ if(arr[i].by===CU.id){ idx = i; break; } }
+  if(idx<0) return alert('لا توجد إيصالات لك للتراجع عنها.');
+  const r = arr[idx];
+  if(!confirm(`التراجع عن الإيصال ${r.receiptNo}${r.void?' (لاغى)':''} وحذفه؟`)) return;
+  if(r.rid) DELETED_RIDS.add(r.rid);
+  arr.splice(idx,1);
+  const bk = bkOf(m, sk); if(numOf(bk.current)===numOf(r.receiptNo)+1) bk.current = r.receiptNo;
+  refreshEntryAvailability(); updateLogWrap(sk); updateReceiptSummaryPanel(); syncSupplyFromReceipts(); scheduleAutoSave();
+}
+
+let npFresh = false;
+function np(k){
+  const i = document.getElementById('modal-amount'); let v = String(i.value||'');
+  if(npFresh){ v=''; npFresh=false; }
+  if(k==='⌫') v = v.slice(0,-1);
+  else if(k==='C') v = '';
+  else if(k==='.'){ if(v.includes('.')) return; v = (v||'0') + '.'; }
+  else { if(v.length>9) return; v += k; }
+  i.value = v;
 }
 
 boot();
