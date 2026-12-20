@@ -3,6 +3,7 @@ import type {
   AppUser,
   MonthPeriod,
   PersonRow,
+  PeopleDist,
   ReceiptRow,
   SessionKey,
   SheetKey,
@@ -575,6 +576,11 @@ export default function App() {
     notify('تم حذف الموظف');
   };
 
+  const handleUpdatePeopleDist = (fn: (pd: PeopleDist) => PeopleDist) => {
+    if (!hasPerm(currentUser, 'edit_data')) return;
+    updateCurrentMonth((m) => ({ ...m, peopleDist: fn(m.peopleDist) }));
+  };
+
   const handleUpdateOfficial = (idx: number, field: 'nid' | 'name' | 'amount', val: string | number) => {
     if (!hasPerm(currentUser, 'edit_data')) return;
     updateCurrentMonth((m) => {
@@ -901,6 +907,7 @@ export default function App() {
             onUpdatePersonVal={handleUpdatePersonVal}
             onDeletePerson={handleDeletePerson}
             onUpdateOfficial={handleUpdateOfficial}
+            onUpdatePeopleDist={handleUpdatePeopleDist}
             onNotify={notify}
           />
         );

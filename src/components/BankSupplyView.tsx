@@ -1,97 +1,79 @@
 import React, { useMemo } from 'react';
 import type { MonthPeriod, TreasuryRow } from '../types';
 import { computeBankSummary, treasuryRowTotal, xBankRowsFor } from '../utils/calculations';
-import { AR_MONTH_NAMES, fmtCurrency, fmtNum } from '../utils/format';
+import { AR_MONTH_NAMES, fmtNum } from '../utils/format';
 
 interface Props {
   month: MonthPeriod;
   treasuryRows: TreasuryRow[];
 }
 
-export const BankSupplyView: React.FC<Props> = ({ month, treasuryRows }) => {
-  const { rows, periods } = useMemo(
-    () => xBankRowsFor(month, treasuryRows),
-    [month, treasuryRows]
-  );
-  const summary = useMemo(() => computeBankSummary(rows), [rows]);
+const HEADS = ['عيادات', 'زيارة عادية', 'اقتصادي عادي', 'عجز توريد', 'صندوق شهداء', 'مرافق مريض', 'قرارات'];
+const KEYS = ['clinics', 'visit', 'econ', 'deficit', 'martyrs', 'companion', 'decisions'] as const;
 
-  const periodText = periods.length
-    ? periods.map((p) => `${AR_MONTH_NAMES[p.n - 1]}${p.y ? ` ${p.y}` : ''}`).join(' و ')
-    : 'غير محدد';
+export const BankSupplyView: React.FC<Props> = ({ month, treasuryRows }) => {
+  const info = useMemo(() => xBankRowsFor(month, treasuryRows), [month, treasuryRows]);
+  const rows = info.rows;
+  const s = useMemo(() => computeBankSummary(rows), [rows]);
+  const sumRow = (label: string, o: typeof s.morning) => {
+    const vals = KEYS.map((k) => o[k]);
+    return (
+      <tr className="xb-sum">
+        <td colSpan={6} style={{ textAlign: 'center' }}>{label}</td>
+        {vals.map((v, k) => <td className="num" key={k}>{fmtNum(v)}</td>)}
+        <td className="num">{fmtNum(vals.reduce((a, b) => a + b, 0))}</td>
+        <td colSpan={3} />
+      </tr>
+    );
+  };
+  const names = info.periods.map((p) => AR_MONTH_NAMES[p.n - 1] + (p.y ? ' ' + p.y : '')).join(' و ');
+  const T = (v: string, al: 'center' | 'right' = 'center') => <td style={{ textAlign: al }}>{v}</td>;
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-4 text-xs text-[var(--c-text)] leading-relaxed">
-        يتم سحب هذه البيانات تلقائياً للقراءة فقط من صفحة «إيرادات الخزنة» حسب تاريخ التوريد لشهر:{' '}
-        <strong className="text-[var(--c-gold)]">{periodText}</strong> ({rows.length} إيصال).
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-4">
-          <div className="text-xs text-[var(--c-muted)]">إجمالى التوريد للبنك</div>
-          <div className="text-xl font-extrabold text-[var(--c-gold)] mt-1 tabular-nums">
-            {fmtCurrency(summary.total.total)}
-          </div>
-          <div className="text-[11px] text-[var(--c-muted)] mt-1">{summary.total.count} إيصال</div>
+    <div className="hx">
+      <div className="sheet-card">
+        <div className="sheet-card-head"><h2>الخزنة وتوريد البنك — الخزنة الرئيسية إيصال 37</h2></div>
+        <div className="x-note">
+          {!info.periods.length ? (
+            <>
+              <b style={{ color: 'var(--er)' }}>⚠ تعذّر تحديد الشهر من اسم هذا الشهر («{month.label}»).</b> سمِّ الشهر بصيغة مثل «يناير 2026» أو «مارس وابريل 2026» حتى تُعرض إيصالاته هنا.
+            </>
+          ) : (
+            <>
+              هذه الصفحة <b>للقراءة فقط</b>: تعرض تلقائيًا إيصالات صفحة «إيرادات الخزنة» التى يقع <b>تاريخ توريدها</b> فى: <b>{names}</b> ({rows.length} إيصال). لتعديل أى رقم أو إضافة إيصال استخدم صفحة «إيرادات الخزنة». صفوف المسائى والصباحى والإجمالى بالأعلى تُحسب تلقائيًا حسب عمود «الفترة».
+              {info.noDate ? <span style={{ color: 'var(--er)' }}> ({info.noDate} إيصال فى إيرادات الخزنة بدون تاريخ توريد لذلك لا يظهر هنا)</span> : null}
+            </>
+          )}
         </div>
-        <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-4">
-          <div className="text-xs text-[var(--c-muted)]">الفترة الصباحية</div>
-          <div className="text-xl font-extrabold text-[var(--c-title)] mt-1 tabular-nums">
-            {fmtCurrency(summary.morning.total)}
-          </div>
-          <div className="text-[11px] text-[var(--c-muted)] mt-1">{summary.morning.count} إيصال</div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="tbl xb-tbl">
+            <thead>
+              {sumRow('مسائى', s.evening)}
+              {sumRow('صباحى', s.morning)}
+              {sumRow('الإجمالى', s.total)}
+              <tr>
+                <th rowSpan={2}>م</th><th rowSpan={2}>الفترة</th><th colSpan={2}>التاريخ</th><th colSpan={10}>إيصالات التحصيل</th><th colSpan={2}>توريد البنك</th><th rowSpan={2}>ملاحظات</th>
+              </tr>
+              <tr>
+                <th>من</th><th>إلى</th><th>مجموعة</th><th>رقم الإيصال 37 ع.ح</th>
+                {HEADS.map((h) => <th key={h}>{h}</th>)}
+                <th>الإجمالى</th><th>رقم</th><th>تاريخ التوريد</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length ? rows.map((r, i) => (
+                <tr key={i}>
+                  {T(r.m)}{T(r.period)}{T(r.from)}{T(r.to)}{T(r.group)}{T(r.receiptNo)}
+                  {KEYS.map((k) => <td className="num" key={k}>{fmtNum(Number(r[k]) || 0)}</td>)}
+                  <td className="num" style={{ fontWeight: 900, color: 'var(--a)' }}>{fmtNum(treasuryRowTotal(r))}</td>
+                  {T(r.bankRef)}{T(r.bankDate)}{T(r.notes, 'right')}
+                </tr>
+              )) : (
+                <tr><td colSpan={17} style={{ color: 'var(--tm)', fontWeight: 600 }}>لا توجد إيصالات تاريخ توريدها فى هذا الشهر</td></tr>
+              )}
+            </tbody>
+          </table>
         </div>
-        <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-4">
-          <div className="text-xs text-[var(--c-muted)]">الفترة المسائية</div>
-          <div className="text-xl font-extrabold text-[var(--c-title)] mt-1 tabular-nums">
-            {fmtCurrency(summary.evening.total)}
-          </div>
-          <div className="text-[11px] text-[var(--c-muted)] mt-1">{summary.evening.count} إيصال</div>
-        </div>
-      </div>
-
-      <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-4 space-y-2.5">
-        <h2 className="text-sm font-bold text-[var(--c-title)]">إيصالات توريد البنك — دفتر 37</h2>
-        {rows.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[var(--c-muted)]">
-            لا توجد إيصالات تاريخ توريدها فى هذا الشهر.
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {rows.map((r, i) => (
-              <div
-                key={`${r.receiptNo}-${i}`}
-                className="rounded-2xl bg-[var(--c-elevated)] border border-[var(--c-border)] p-3.5 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-[var(--c-gold)] tabular-nums">
-                      #{r.receiptNo}
-                    </span>
-                    <span aria-hidden="true" className="text-[var(--c-muted)]">
-                      ·
-                    </span>
-                    <span className="text-[var(--c-text)]">{r.period}</span>
-                  </div>
-                  <span className="font-extrabold text-[var(--c-ok)] tabular-nums">
-                    {fmtCurrency(treasuryRowTotal(r))}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--c-muted)] tabular-nums">
-                  <span>عيادات: {fmtNum(r.clinics)}</span>
-                  <span>اقتصادى: {fmtNum(r.econ)}</span>
-                  <span>زيارة: {fmtNum(r.visit)}</span>
-                  <span>شهداء: {fmtNum(r.martyrs)}</span>
-                  {r.decisions > 0 && <span>قرارات: {fmtNum(r.decisions)}</span>}
-                </div>
-                <div className="text-[11px] text-[var(--c-muted)] flex items-center justify-between pt-1.5 border-t border-[var(--c-border-subtle)]">
-                  <span>تاريخ التوريد: {r.bankDate}</span>
-                  {r.bankRef && <span>مرجع البنك: {r.bankRef}</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
