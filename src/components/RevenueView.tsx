@@ -32,8 +32,10 @@ export const RevenueView: React.FC<Props> = ({ month, readOnly = false, onUpdate
       {blocks.map((b) => {
         const rows = month[b.key];
         const canEdit = !(locked || b.fixed);
+        let printNo = 0;
+        const empty = !rows.some((r) => Number(r[1]));
         return (
-          <div className="sheet-card" key={b.key}>
+          <div className={empty ? 'sheet-card no-print' : 'sheet-card'} key={b.key}>
             <div className="sheet-card-head">
               <h2>{b.title}</h2>
               {canEdit && (
@@ -53,8 +55,11 @@ export const RevenueView: React.FC<Props> = ({ month, readOnly = false, onUpdate
               </thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={i}>
-                    <td style={{ textAlign: 'center' }}>{i + 1}</td>
+                  <tr key={i} className={Number(r[1]) ? undefined : 'no-print'}>
+                    <td style={{ textAlign: 'center' }}>
+                      <span className="no-print">{i + 1}</span>
+                      <span className="print-only">{Number(r[1]) ? ++printNo : ''}</span>
+                    </td>
                     <td><HxCell type="text" value={r[0]} locked={locked} onChange={(v) => onUpdatePair(b.key, i, 0, v)} /></td>
                     <td><HxCell type="num" value={r[1]} locked={locked} onChange={(v) => onUpdatePair(b.key, i, 1, v)} /></td>
                     <td className="no-print">

@@ -30,8 +30,10 @@ export const ExpenseView: React.FC<Props> = ({ month, readOnly = false, onUpdate
       <div className="x-note">بيان بإجمالى المنصرف عن شهر <b>{month.label}</b></div>
       {blocks.map((b) => {
         let n = 0;
+        let printNo = 0;
+        const empty = !b.groups.some((g) => month[g.key].some((r) => Number(r[1])));
         return (
-          <div className="sheet-card" key={b.title}>
+          <div className={empty ? 'sheet-card no-print' : 'sheet-card'} key={b.title}>
             <div className="sheet-card-head"><h2>{b.title}</h2></div>
             <table className="tbl">
               <thead>
@@ -46,14 +48,20 @@ export const ExpenseView: React.FC<Props> = ({ month, readOnly = false, onUpdate
               <tbody>
                 {b.groups.map((g) => {
                   const rows = month[g.key];
+                  const printRows = rows.filter((r) => Number(r[1])).length;
+                  const firstPrinted = rows.findIndex((r) => Number(r[1]));
                   return (
                     <React.Fragment key={g.key}>
                       {rows.map((r, i) => {
                         n += 1;
                         return (
-                          <tr key={i}>
-                            {i === 0 && <td rowSpan={rows.length} className="xtype">{g.type}</td>}
-                            <td style={{ textAlign: 'center' }}>{n}</td>
+                          <tr key={i} className={Number(r[1]) ? undefined : 'no-print'}>
+                            {i === 0 && <td rowSpan={rows.length} className="xtype no-print">{g.type}</td>}
+                            {i === firstPrinted && <td rowSpan={printRows} className="xtype print-only">{g.type}</td>}
+                            <td style={{ textAlign: 'center' }}>
+                              <span className="no-print">{n}</span>
+                              <span className="print-only">{Number(r[1]) ? ++printNo : ''}</span>
+                            </td>
                             <td><HxCell type="text" value={r[0]} locked={locked} onChange={(v) => onUpdatePair(g.key, i, 0, v)} /></td>
                             <td><HxCell type="num" value={r[1]} locked={locked} onChange={(v) => onUpdatePair(g.key, i, 1, v)} /></td>
                             <td className="no-print">
@@ -63,7 +71,7 @@ export const ExpenseView: React.FC<Props> = ({ month, readOnly = false, onUpdate
                         );
                       })}
                       {!rows.length && (
-                        <tr>
+                        <tr className="no-print">
                           <td className="xtype">{g.type}</td>
                           <td colSpan={4} style={{ color: 'var(--tm)', fontWeight: 600 }}>لا توجد بنود</td>
                         </tr>
