@@ -1,0 +1,6 @@
+{
+  "name": "توزيعة الصندوق — مستشفى سوهاج العام",
+  "description": "تطبيق هاتف لنظام توزيع صندوق تحسين الخدمة ومستحقات الأطباء والعاملين بمستشفى سوهاج العام مع دعم التثبيت والعمل دون اتصال.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

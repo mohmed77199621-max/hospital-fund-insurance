@@ -1,0 +1,31 @@
+{
+  "name": "tawzee3a-alsandouq-desktop",
+  "version": "1.0.0",
+  "description": "توزيعة الصندوق — مستشفى سوهاج العام",
+  "author": "Sohag General Hospital",
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "eg.gov.sohag.fund.desktop",
+    "productName": "توزيعة الصندوق",
+    "files": [
+      "main.cjs",
+      "dist/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "tawzee3a-alsandouq-windows.exe"
+    },
+    "directories": {
+      "output": "dist-electron"
+    }
+  }
+}
