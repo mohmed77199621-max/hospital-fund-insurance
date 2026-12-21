@@ -1,10 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import type { TreasuryRow } from '../types';
-import { treasuryRowTotal } from '../utils/calculations';
-import { fmtCurrency, fmtNum } from '../utils/format';
+import { computeBankSummary, treasuryRowTotal } from '../utils/calculations';
+import { fmtNum } from '../utils/format';
 import { exportTreasuryToExcel } from '../utils/excel';
-import { BottomSheet } from './BottomSheet';
+import { CommitInput } from './CommitInput';
 
 interface Props {
   rows: TreasuryRow[];
@@ -15,341 +14,135 @@ interface Props {
 }
 
 const emptyRow = (): TreasuryRow => ({
-  m: '',
-  period: 'الصباحية',
-  from: '',
-  to: '',
-  group: '',
-  receiptNo: '',
-  clinics: 0,
-  visit: 0,
-  econ: 0,
-  deficit: 0,
-  martyrs: 0,
-  companion: 0,
-  decisions: 0,
-  bankRef: '',
-  bankDate: '',
-  notes: '',
+  m: '', period: 'الصباحية', from: '', to: '', group: '', receiptNo: '',
+  clinics: 0, visit: 0, econ: 0, deficit: 0, martyrs: 0, companion: 0, decisions: 0,
+  bankRef: '', bankDate: '', notes: '',
 });
 
-export const TreasuryView: React.FC<Props> = ({
-  rows,
-  readOnly = false,
-  onSaveRow,
-  onDeleteRow,
-  onNotify,
-}) => {
+const HEADS = ['عيادات', 'زيارة عادية', 'اقتصادي عادي', 'عجز توريد', 'صندوق شهداء', 'مرافق مريض', 'قرارات'];
+const KEYS = ['clinics', 'visit', 'econ', 'deficit', 'martyrs', 'companion', 'decisions'] as const;
+const bd: React.CSSProperties = { border: '1px solid var(--b)' };
+const isIso = (v: string) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+export const TreasuryView: React.FC<Props> = ({ rows, readOnly = false, onSaveRow, onDeleteRow, onNotify }) => {
   const [periodFilter, setPeriodFilter] = useState<'all' | 'الصباحية' | 'المسائية'>('all');
   const [search, setSearch] = useState('');
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [editIdx, setEditIdx] = useState<number | null>(null);
-  const [draft, setDraft] = useState<TreasuryRow>(emptyRow());
 
-  const filtered = useMemo(() => {
+  const shown = useMemo(() => {
     const q = search.trim();
     return rows
       .map((row, idx) => ({ row, idx }))
       .filter(({ row }) => {
         if (periodFilter !== 'all' && !row.period.includes(periodFilter.slice(0, 4))) return false;
         if (!q) return true;
-        return (
-          row.receiptNo.includes(q) ||
-          row.bankDate.includes(q) ||
-          row.bankRef.includes(q) ||
-          row.notes.includes(q)
-        );
+        return [row.receiptNo, row.bankRef, row.bankDate, row.notes, row.group, row.m].some((v) => String(v ?? '').includes(q));
       });
   }, [rows, periodFilter, search]);
 
-  const grandTotal = useMemo(
-    () => filtered.reduce((s, { row }) => s + treasuryRowTotal(row), 0),
-    [filtered]
-  );
-
-  const openNew = () => {
-    setEditIdx(null);
-    setDraft(emptyRow());
-    setSheetOpen(true);
+  const s = useMemo(() => computeBankSummary(shown.map((x) => x.row)), [shown]);
+  const sumRow = (label: string, o: typeof s.morning) => {
+    const vals = KEYS.map((k) => o[k]);
+    return (
+      <tr className="xb-sum">
+        <td colSpan={6} style={{ textAlign: 'center' }}>{label}</td>
+        {vals.map((v, k) => <td className="num" key={k}>{fmtNum(v)}</td>)}
+        <td className="num">{fmtNum(vals.reduce((a, b) => a + b, 0))}</td>
+        <td colSpan={4} className="no-print" />
+      </tr>
+    );
   };
 
-  const openEdit = (idx: number) => {
-    setEditIdx(idx);
-    setDraft({ ...rows[idx] });
-    setSheetOpen(true);
+  const set = (idx: number, patch: Partial<TreasuryRow>) => onSaveRow({ ...rows[idx], ...patch }, idx);
+  const txt = (idx: number, key: 'm' | 'group' | 'receiptNo' | 'bankRef' | 'notes', w: number, align: 'center' | 'right' = 'center') => {
+    const v = String(rows[idx][key] ?? '');
+    return readOnly ? <td style={{ textAlign: align }}>{v}</td> : (
+      <td><CommitInput className="cell-input name-input" style={{ ...bd, minWidth: w, textAlign: align }} value={v} onCommit={(x) => set(idx, { [key]: x.trim() } as Partial<TreasuryRow>)} /></td>
+    );
   };
-
-  const handleSubmit = () => {
-    onSaveRow(draft, editIdx);
-    setSheetOpen(false);
-    onNotify(editIdx === null ? 'تم إضافة إيصال الخزنة' : 'تم تحديث إيصال الخزنة');
-  };
-
-  const setNum = (field: keyof TreasuryRow, val: string) => {
-    setDraft((prev) => ({ ...prev, [field]: parseFloat(val) || 0 }));
+  const date = (idx: number, key: 'from' | 'to' | 'bankDate') => {
+    const v = String(rows[idx][key] ?? '');
+    return readOnly ? <td>{v}</td> : (
+      <td>
+        <CommitInput type={isIso(v) ? ('date' as 'text') : 'text'} className="cell-input" style={{ ...bd, minWidth: 128, textAlign: 'center' }} value={v} onCommit={(x) => set(idx, { [key]: x } as Partial<TreasuryRow>)} />
+      </td>
+    );
   };
 
   return (
-    <div className="space-y-4">
-      {/* Totals card */}
-      <div className="rounded-3xl bg-[var(--c-panel)] border border-[var(--c-border)] p-5 flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <div className="text-xs text-[var(--c-muted)]">
-            إجمالى إيرادات الخزنة ({filtered.length} إيصال)
-          </div>
-          <div className="text-2xl font-extrabold text-[var(--c-gold)] tabular-nums mt-1">
-            {fmtCurrency(grandTotal)}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {!readOnly && (
+    <div className="hx">
+      <div className="sheet-card">
+        <div className="sheet-card-head">
+          <h2>الخزنة — كل إيصالات التوريد المسجلة ({shown.length})</h2>
+          <div className="head-btns no-print">
+            {!readOnly && <button className="btn btn-p btn-sm" onClick={() => onSaveRow(emptyRow(), null)}>➕ إضافة صف</button>}
             <button
-              type="button"
-              onClick={openNew}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[#1f7a6e] text-white text-xs font-bold"
+              className="btn btn-ok btn-sm"
+              onClick={() => (exportTreasuryToExcel(shown.map((x) => x.row)) ? onNotify('تم تصدير ملف Excel') : onNotify('لا توجد بيانات للتصدير', true))}
             >
-              <Plus className="w-4 h-4" />
-              <span>إيصال</span>
+              ⬇ تصدير إكسل
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              const ok = exportTreasuryToExcel(rows);
-              if (!ok) onNotify('لا توجد بيانات للتصدير', true);
-              else onNotify('تم تصدير إيرادات الخزنة');
-            }}
-            className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] text-[var(--c-title)] text-xs font-bold"
-          >
-            <Download className="w-4 h-4" />
-            <span>Excel</span>
-          </button>
+          </div>
         </div>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-2.5">
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--c-panel)] border border-[var(--c-border)] p-1 shrink-0">
+        <div className="head-btns no-print" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
           {(['all', 'الصباحية', 'المسائية'] as const).map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => setPeriodFilter(p)}
-              className={`min-h-[38px] px-3 rounded-lg text-xs font-bold transition ${
-                periodFilter === p
-                  ? 'bg-[#1f7a6e] text-white'
-                  : 'text-[var(--c-muted)] hover:text-[var(--c-title)]'
-              }`}
-            >
+            <button key={p} className={`btn btn-sm ${periodFilter === p ? 'btn-p' : 'btn-o'}`} onClick={() => setPeriodFilter(p)}>
               {p === 'all' ? 'الكل' : p}
             </button>
           ))}
+          <input className="cell-input name-input" style={{ ...bd, maxWidth: 260 }} placeholder="ابحث برقم الإيصال أو التوريد…" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[var(--c-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="بحث برقم الإيصال أو تاريخ التوريد..."
-            className="w-full min-h-[44px] rounded-xl bg-[var(--c-panel)] border border-[var(--c-border)] pr-9 pl-3 text-sm text-[var(--c-title)] placeholder:text-[var(--c-muted)]/70 focus:outline-none focus:border-[var(--c-gold)]"
-          />
+        <div className="x-note">
+          نفس تنسيق صفحة «توريد البنك — دفتر 37» لكن تشمل <b>كل الإيصالات المسجلة</b> (كل الشهور). اكتب مباشرة فى الخانات؛ يُحفظ الصف عند الخروج من الخانة، والإجماليات بالأعلى تُحسب تلقائيًا.
         </div>
-      </div>
-
-      {/* Rows */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        {filtered.map(({ row, idx }) => (
-          <div
-            key={`${row.receiptNo}-${idx}`}
-            className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm min-w-0">
-                <span className="font-extrabold text-[var(--c-gold)] tabular-nums">
-                  #{row.receiptNo || '—'}
-                </span>
-                <span aria-hidden="true" className="text-[var(--c-muted)]">
-                  ·
-                </span>
-                <span className="text-xs text-[var(--c-text)] truncate">{row.period}</span>
-              </div>
-              {!readOnly && (
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(idx)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--c-text)] hover:bg-[var(--c-elevated)]"
-                    aria-label="تعديل"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteRow(idx)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--c-danger)] hover:bg-[var(--c-danger-soft)]"
-                    aria-label="حذف"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="tbl xb-tbl">
+            <thead>
+              {sumRow('مسائى', s.evening)}
+              {sumRow('صباحى', s.morning)}
+              {sumRow('الإجمالى', s.total)}
+              <tr>
+                <th rowSpan={2}>م</th><th rowSpan={2}>الفترة</th><th colSpan={2}>التاريخ</th><th colSpan={10}>إيصالات التحصيل</th><th colSpan={2}>توريد البنك</th><th rowSpan={2}>ملاحظات</th><th rowSpan={2} className="no-print" />
+              </tr>
+              <tr>
+                <th>من</th><th>إلى</th><th>مجموعة</th><th>رقم الإيصال 37 ع.ح</th>
+                {HEADS.map((h) => <th key={h}>{h}</th>)}
+                <th>الإجمالى</th><th>رقم</th><th>تاريخ التوريد</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.length ? shown.map(({ row, idx }) => (
+                <tr key={idx}>
+                  {txt(idx, 'm', 70)}
+                  <td>
+                    {readOnly ? row.period : (
+                      <select className="cell-input" style={{ ...bd, minWidth: 96 }} value={row.period} onChange={(e) => set(idx, { period: e.target.value })}>
+                        <option value="الصباحية">الصباحية</option>
+                        <option value="المسائية">المسائية</option>
+                      </select>
+                    )}
+                  </td>
+                  {date(idx, 'from')}{date(idx, 'to')}
+                  {txt(idx, 'group', 80)}{txt(idx, 'receiptNo', 120)}
+                  {KEYS.map((k) => (
+                    <td key={k}>
+                      {readOnly ? <span className="num">{fmtNum(Number(row[k]) || 0)}</span> : (
+                        <CommitInput type="number" className="cell-input" style={{ ...bd, minWidth: 92, textAlign: 'center' }} value={Number(row[k]) || ''} onCommit={(x) => set(idx, { [k]: parseFloat(x) || 0 } as Partial<TreasuryRow>)} />
+                      )}
+                    </td>
+                  ))}
+                  <td className="num" style={{ fontWeight: 900, color: 'var(--a)' }}>{fmtNum(treasuryRowTotal(row))}</td>
+                  {txt(idx, 'bankRef', 90)}{date(idx, 'bankDate')}{txt(idx, 'notes', 150, 'right')}
+                  <td className="no-print">
+                    {!readOnly && <button className="btn-er" onClick={() => { if (window.confirm('حذف هذا الإيصال من الخزنة؟')) onDeleteRow(idx); }}>✕</button>}
+                  </td>
+                </tr>
+              )) : (
+                <tr><td colSpan={18} style={{ color: 'var(--tm)', fontWeight: 600 }}>لا توجد إيصالات{readOnly ? '' : ' — اضغط "➕ إضافة صف"'}</td></tr>
               )}
-            </div>
-
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--c-muted)] tabular-nums">
-              <span>عيادات: {fmtNum(row.clinics)}</span>
-              <span>اقتصادى: {fmtNum(row.econ)}</span>
-              <span>زيارة: {fmtNum(row.visit)}</span>
-              <span>شهداء: {fmtNum(row.martyrs)}</span>
-              {row.decisions > 0 && <span>قرارات: {fmtNum(row.decisions)}</span>}
-            </div>
-
-            <div className="pt-2 border-t border-[var(--c-border-subtle)] flex items-center justify-between text-xs">
-              <span className="text-[var(--c-muted)] tabular-nums">
-                توريد: {row.bankDate || '—'}
-                {row.bankRef ? ` · مرجع ${row.bankRef}` : ''}
-              </span>
-              <span className="font-extrabold text-[var(--c-ok)] tabular-nums">
-                {fmtCurrency(treasuryRowTotal(row))}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Add / Edit Bottom Sheet */}
-      <BottomSheet
-        open={sheetOpen}
-        title={editIdx === null ? 'إضافة إيصال خزنة' : `تعديل إيصال #${draft.receiptNo}`}
-        onClose={() => setSheetOpen(false)}
-      >
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">رقم الإيصال 37 ع.ح</span>
-              <input
-                type="text"
-                value={draft.receiptNo}
-                onChange={(e) => setDraft({ ...draft, receiptNo: e.target.value })}
-                className="w-full min-h-[42px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">الفترة</span>
-              <select
-                value={draft.period}
-                onChange={(e) => setDraft({ ...draft, period: e.target.value })}
-                className="w-full min-h-[42px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-sm text-[var(--c-title)]"
-              >
-                <option value="الصباحية">الصباحية</option>
-                <option value="المسائية">المسائية</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">عيادات</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                value={draft.clinics || ''}
-                onChange={(e) => setNum('clinics', e.target.value)}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">اقتصادى عادى</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                value={draft.econ || ''}
-                onChange={(e) => setNum('econ', e.target.value)}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">زيارة عادية</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                value={draft.visit || ''}
-                onChange={(e) => setNum('visit', e.target.value)}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">صندوق شهداء</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                value={draft.martyrs || ''}
-                onChange={(e) => setNum('martyrs', e.target.value)}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">قرارات</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                value={draft.decisions || ''}
-                onChange={(e) => setNum('decisions', e.target.value)}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">مرافق مريض</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                value={draft.companion || ''}
-                onChange={(e) => setNum('companion', e.target.value)}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center tabular-nums"
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">تاريخ التوريد</span>
-              <input
-                type="date"
-                value={draft.bankDate}
-                onChange={(e) => setDraft({ ...draft, bankDate: e.target.value })}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-xs text-[var(--c-title)] text-center"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-[var(--c-muted)] mb-1">رقم توريد البنك</span>
-              <input
-                type="text"
-                value={draft.bankRef}
-                onChange={(e) => setDraft({ ...draft, bankRef: e.target.value })}
-                className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-sm text-[var(--c-title)] text-center"
-              />
-            </label>
-          </div>
-
-          <label className="block">
-            <span className="block text-[11px] text-[var(--c-muted)] mb-1">ملاحظات</span>
-            <input
-              type="text"
-              value={draft.notes}
-              onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-              className="w-full min-h-[40px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-sm text-[var(--c-title)]"
-            />
-          </label>
-
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="w-full min-h-[48px] rounded-xl bg-[#1f7a6e] text-white text-sm font-bold mt-2"
-          >
-            {editIdx === null ? 'إضافة الإيصال' : 'حفظ التعديلات'}
-          </button>
+            </tbody>
+          </table>
         </div>
-      </BottomSheet>
+      </div>
     </div>
   );
 };

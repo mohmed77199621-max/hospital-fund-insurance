@@ -1,5 +1,6 @@
 import type {
   Booklet,
+  Journal,
   MonthPeriod,
   PairRow,
   ReceiptRow,
@@ -165,3 +166,15 @@ export const supplyAfterMartyrs = (rows: SupplyRow[]): number => {
 
 export const personRowTotal = (v: Record<string, number> | undefined): number =>
   Object.values(v || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+
+/** مبلغ اليومية = مجموع إيصالات (غير الملغاة) التى يقع رقمها فى أى دفتر من دفاتر اليومية. */
+export const journalAmount = (rows: ReceiptRow[], j: Journal): number => {
+  const ranges = j.booklets
+    .map((b) => [numOf(b.start), numOf(b.end)] as const)
+    .filter(([a, b]) => a > 0 && b >= a);
+  return rows.reduce((s, r) => {
+    if (r.void) return s;
+    const n = numOf(r.receiptNo);
+    return ranges.some(([a, b]) => n >= a && n <= b) ? s + receiptRowTotal(r) : s;
+  }, 0);
+};

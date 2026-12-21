@@ -22,6 +22,19 @@ export interface Booklet {
   current: string | null;
 }
 
+export interface JournalBooklet {
+  start: string;
+  end: string;
+}
+
+/** يومية: تاريخ + دفتر أو أكثر (من بداية الدفتر لنهايته) — مبلغها يُحسب من الإيصالات. */
+export interface Journal {
+  id: string;
+  session: SessionKey;
+  date: string;
+  booklets: JournalBooklet[];
+}
+
 export interface ReceiptRow {
   rid: string;
   by: string;
@@ -104,6 +117,9 @@ export interface MonthPeriod {
     evening: Booklet;
   };
   booklets?: Record<string, { morning?: Booklet; evening?: Booklet }>;
+  journals?: Journal[];
+  /** رقم سرى (مُجزّأ) للدخول لهذا الشهر — يضعه المدير */
+  pin?: string;
   lastGroup: string;
   dailyTotalsMorning?: Record<string, number>;
   dailyTotalsEvening?: Record<string, number>;

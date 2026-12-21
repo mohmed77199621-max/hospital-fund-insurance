@@ -26,7 +26,7 @@ export const ExpenseView: React.FC<Props> = ({ month, readOnly = false, onUpdate
   ];
 
   return (
-    <div className="hx">
+    <div className="hx hx-onepage hx-exp">
       <div className="x-note">بيان بإجمالى المنصرف عن شهر <b>{month.label}</b></div>
       {blocks.map((b) => {
         let n = 0;

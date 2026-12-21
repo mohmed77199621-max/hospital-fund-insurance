@@ -28,7 +28,7 @@ export const RevenueView: React.FC<Props> = ({ month, readOnly = false, onUpdate
   ];
 
   return (
-    <div className="hx">
+    <div className="hx hx-onepage hx-rev">
       {blocks.map((b) => {
         const rows = month[b.key];
         const canEdit = !(locked || b.fixed);

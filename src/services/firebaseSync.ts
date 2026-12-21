@@ -160,6 +160,18 @@ function migrateLogRows(
   return converted;
 }
 
+/** يضيف بند «مخزن المستلزمات» قبل «المطبوعات» فى منصرف الاقتصادى للشهور المفتوحة. */
+function withSuppliesStore(rows: Array<[string, number]>, isLocked: boolean): Array<[string, number]> {
+  if (isLocked) return rows;
+  const norm = (x: unknown) => String(x ?? '').replace(/\s+/g, ' ').trim();
+  if (rows.some((r) => norm(r[0]) === 'مخزن المستلزمات' || norm(r[0]) === 'مخزن مستلزمات')) return rows;
+  const i = rows.findIndex((r) => norm(r[0]) === 'المطبوعات');
+  if (i < 0) return rows;
+  const next = rows.slice();
+  next.splice(i, 0, ['مخزن المستلزمات', 0]);
+  return next;
+}
+
 export function normalizeMonths(raw: unknown, services: string[]): MonthPeriod[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((item, idx) => {
@@ -204,10 +216,12 @@ export function normalizeMonths(raw: unknown, services: string[]): MonthPeriod[]
       supply,
       daftar: Array.isArray(m.daftar) ? m.daftar : base.daftar,
       deptExpense: Array.isArray(m.deptExpense) ? m.deptExpense : base.deptExpense,
-      xExpEcoExt:
+      xExpEcoExt: withSuppliesStore(
         Array.isArray(m.xExpEcoExt) && m.xExpEcoExt.length
           ? m.xExpEcoExt
           : X_EXP_ECO_EXT.map((n) => [n, 0]),
+        Boolean(m.locked) || SEED_IDS.has(id)
+      ),
       xExpEcoInt:
         Array.isArray(m.xExpEcoInt) && m.xExpEcoInt.length
           ? m.xExpEcoInt
@@ -722,4 +736,64 @@ export function subscribeCloudSync(listeners: CloudListeners): () => void {
   return () => {
     unsubs.forEach((u) => u());
   };
+}
+
+/* ---------------- حفظ التعديلات غير المرفوعة على الجهاز (للعمل بدون إنترنت) ---------------- */
+export const PENDING_KEY = 'sohag_fund_pending_months_v1';
+
+export interface PendingMonths {
+  uid: string;
+  ts: number;
+  months: MonthPeriod[];
+}
+
+export function readPending(uid?: string): PendingMonths | null {
+  try {
+    const raw = localStorage.getItem(PENDING_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as PendingMonths;
+    if (!p || !Array.isArray(p.months)) return null;
+    if (uid && p.uid !== uid) return null;
+    return p;
+  } catch {
+    return null;
+  }
+}
+
+/** يكتب فورًا (بدون تأخير) كل بيانات الشهور على الجهاز، ويرجع رقم النسخة. */
+export function writePending(uid: string, months: MonthPeriod[]): number {
+  const ts = Date.now();
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ uid, ts, months }));
+  } catch {
+    // مساحة التخزين ممتلئة
+  }
+  return ts;
+}
+
+export function clearPending(ifTs?: number) {
+  try {
+    if (ifTs !== undefined) {
+      const p = readPending();
+      if (p && p.ts !== ifTs) return; // حدث تعديل أحدث أثناء الرفع
+    }
+    localStorage.removeItem(PENDING_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** يدمج التعديلات المحفوظة على الجهاز مع آخر نسخة من السحابة دون فقد أى إدخال. */
+export function applyPending(
+  loaded: MonthPeriod[],
+  p: PendingMonths,
+  user: AppUser,
+  services: string[]
+): MonthPeriod[] {
+  const restricted = !hasPerm(user, 'edit_data');
+  const local = normalizeMonths(p.months, services);
+  const merged = mergeMonths(local, loaded, restricted, user.id, new Set(), services);
+  if (restricted) return merged;
+  const ids = new Set(local.map((m) => m.id));
+  return [...merged, ...loaded.filter((m) => !ids.has(m.id))];
 }

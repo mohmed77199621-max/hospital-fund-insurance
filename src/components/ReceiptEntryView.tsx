@@ -4,19 +4,22 @@ import {
   BookOpen,
   Download,
   Moon,
+  NotebookPen,
+  Plus,
   Search,
   Sun,
   Trash2,
-  Undo2,
+  Pencil,
 } from 'lucide-react';
-import type { AppUser, MonthPeriod, ReceiptRow, SessionKey } from '../types';
+import type { AppUser, Journal, MonthPeriod, ReceiptRow, SessionKey } from '../types';
 import {
   getBookletStatus,
+  journalAmount,
   receiptRowTotal,
 } from '../utils/calculations';
 import { canSeeReceiptRow, getBookletForUser, hasPerm } from '../utils/permissions';
 import { fmtCurrency, fmtNum, incrementReceiptNo, numOf, todayIso, uid } from '../utils/format';
-import { exportLogToExcel } from '../utils/excel';
+import { exportReceiptsExcel } from '../utils/receiptsExcel';
 import { BottomSheet } from './BottomSheet';
 
 interface Props {
@@ -29,8 +32,10 @@ interface Props {
   currentUser: AppUser;
   onAddReceipt: (session: SessionKey, row: ReceiptRow, nextReceiptNo: string, group: string) => void;
   onDeleteReceipt: (session: SessionKey, rid: string) => void;
-  onUndoLastReceipt: (session: SessionKey) => void;
+  onUndoLastReceipt?: (session: SessionKey) => void;
+  onEditReceipt?: (session: SessionKey, rid: string, patch: Partial<ReceiptRow>) => void;
   onSaveBooklet: (session: SessionKey, start: string, end: string) => void;
+  onUpdateJournals?: (updater: (j: Journal[]) => Journal[]) => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
@@ -44,8 +49,9 @@ export const ReceiptEntryView: React.FC<Props> = ({
   currentUser,
   onAddReceipt,
   onDeleteReceipt,
-  onUndoLastReceipt,
+  onEditReceipt,
   onSaveBooklet,
+  onUpdateJournals,
   onNotify,
 }) => {
   const [subTab, setSubTab] = useState<'entry' | 'log'>('entry');
@@ -58,6 +64,17 @@ export const ReceiptEntryView: React.FC<Props> = ({
   const [bkStart, setBkStart] = useState('');
   const [bkEnd, setBkEnd] = useState('');
   const [voidConfirmOpen, setVoidConfirmOpen] = useState(false);
+  const [searchNo, setSearchNo] = useState('');
+  const [editRid, setEditRid] = useState<string | null>(null);
+  const [eNo, setENo] = useState('');
+  const [eDate, setEDate] = useState('');
+  const [eGroup, setEGroup] = useState('');
+  const [eNotes, setENotes] = useState('');
+  const [eAmts, setEAmts] = useState<Record<number, string>>({});
+  const [eAdd, setEAdd] = useState('');
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [jDate, setJDate] = useState(todayIso());
+  const [jBooks, setJBooks] = useState<Array<{ start: string; end: string }>>([{ start: '', end: '' }]);
 
   const booklet = getBookletForUser(month, session, currentUser);
   const bkStatus = getBookletStatus(booklet);
@@ -209,10 +226,78 @@ export const ReceiptEntryView: React.FC<Props> = ({
     onNotify(`تم بدء الدفتر ${s} – ${e}`);
   };
 
-  const handleExport = () => {
-    const ok = exportLogToExcel(month, session, services, rows);
+  const searchResults = useMemo(() => {
+    const q = searchNo.trim();
+    if (!q) return [];
+    return rows.filter((r) => String(r.receiptNo).includes(q)).slice(-15).reverse();
+  }, [rows, searchNo]);
+  const editRow = editRid ? rawRows.find((r) => r.rid === editRid) || null : null;
+  const canEditRow = (r: ReceiptRow) =>
+    !month.locked && !!onEditReceipt && (r.by === currentUser.id || hasPerm(currentUser, 'edit_data'));
+  const openEditReceipt = (r: ReceiptRow) => {
+    setEditRid(r.rid);
+    setENo(String(r.receiptNo));
+    setEDate(r.date);
+    setEGroup(String(r.group ?? ''));
+    setENotes(r.notes || '');
+    const m: Record<number, string> = {};
+    r.svc.forEach((v, i) => {
+      if (Number(v)) m[i] = String(v);
+    });
+    setEAmts(m);
+    setEAdd('');
+  };
+  const saveEditReceipt = () => {
+    if (!editRow) return;
+    const no = eNo.trim();
+    if (!no) return onNotify('رقم الإيصال مطلوب', true);
+    if (rawRows.some((r) => r.rid !== editRow.rid && String(r.receiptNo).trim() === no && !r.void)) {
+      return onNotify('رقم الإيصال مستخدم فى إيصال آخر', true);
+    }
+    const svc = services.map((_, i) => {
+      const v = parseFloat(eAmts[i] ?? '');
+      return Number.isFinite(v) ? v : 0;
+    });
+    onEditReceipt?.(session, editRow.rid, { receiptNo: no, date: eDate, group: eGroup.trim(), notes: eNotes.trim(), svc });
+    setEditRid(null);
+    onNotify('تم تعديل الإيصال');
+  };
+
+  const handleExport = async () => {
+    const ok = await exportReceiptsExcel(month, session, services, rows);
     if (!ok) onNotify('لا توجد بيانات فى السجل للتصدير', true);
     else onNotify('تم تصدير ملف Excel بنجاح');
+  };
+
+  const canJournal = !!onUpdateJournals && hasPerm(currentUser, 'edit_data') && !month.locked;
+  const journals = (month.journals || []).filter((j) => j.session === session);
+  const jValidBooks = jBooks.filter((b) => numOf(b.start) > 0 && numOf(b.end) >= numOf(b.start));
+  const jPreview = journalAmount(rawRows, {
+    id: 'preview',
+    session,
+    date: jDate,
+    booklets: jValidBooks.map((b) => ({ start: b.start.trim(), end: b.end.trim() })),
+  });
+  const openJournal = () => {
+    const b = getBookletForUser(month, session, currentUser);
+    setJDate(todayIso());
+    setJBooks([{ start: b.start || '', end: b.end || '' }]);
+    setJournalOpen(true);
+  };
+  const saveJournal = () => {
+    if (!jDate) return onNotify('اكتب تاريخ اليومية', true);
+    if (!jValidBooks.length) return onNotify('أدخل بداية ونهاية دفتر واحد على الأقل', true);
+    onUpdateJournals?.((list) => [
+      ...list,
+      {
+        id: uid('j'),
+        session,
+        date: jDate,
+        booklets: jValidBooks.map((b) => ({ start: b.start.trim(), end: b.end.trim() })),
+      },
+    ]);
+    setJournalOpen(false);
+    onNotify('تم حفظ اليومية');
   };
 
   const selectedMartyrFee = useMemo(() => {
@@ -277,18 +362,51 @@ export const ReceiptEntryView: React.FC<Props> = ({
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onUndoLastReceipt(session)}
-                disabled={rows.length === 0}
-                className="min-h-[42px] px-3 rounded-xl bg-[var(--c-danger-soft)] border border-[var(--c-danger)]/35 text-[var(--c-danger)] text-xs font-bold flex items-center gap-1 disabled:opacity-40 shrink-0 active:scale-95 transition"
-                title="تراجع عن آخر إيصال"
-              >
-                <Undo2 className="w-4 h-4" />
-                <span>تراجع</span>
-              </button>
             </div>
           )}
+
+          {/* بحث برقم الإيصال + تعديل */}
+          <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-3.5 space-y-2.5">
+            <label className="relative block">
+              <Search className="w-4 h-4 text-[var(--c-muted)] absolute right-3 top-1/2 -translate-y-1/2" />
+              <input
+                inputMode="numeric"
+                value={searchNo}
+                onChange={(e) => setSearchNo(e.target.value)}
+                placeholder="ابحث برقم الإيصال لتعديله…"
+                className="w-full min-h-[46px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] pr-10 pl-3 text-sm text-[var(--c-title)]"
+              />
+            </label>
+            {searchNo.trim() && searchResults.length === 0 && (
+              <div className="text-center text-xs text-[var(--c-muted)] py-2">لا يوجد إيصال بهذا الرقم.</div>
+            )}
+            {searchResults.map((r) => (
+              <div key={r.rid} className="rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] p-3 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className={`text-sm font-extrabold tabular-nums ${r.void ? 'text-[var(--c-danger)] line-through' : 'text-[var(--c-gold)]'}`}>
+                    {r.receiptNo} {r.void && <span className="text-[10px] no-underline">(لاغى)</span>}
+                  </div>
+                  <div className="text-[11px] text-[var(--c-muted)] truncate">
+                    {r.date.split('-').reverse().join('/')}
+                    {r.group ? ` — مجموعة ${r.group}` : ''}
+                    {' — '}
+                    {r.svc.map((v, i) => (Number(v) ? services[i] : '')).filter(Boolean).slice(0, 3).join('، ')}
+                  </div>
+                </div>
+                <div className="text-sm font-extrabold text-[var(--c-title)] tabular-nums">{fmtNum(receiptRowTotal(r))}</div>
+                {canEditRow(r) && (
+                  <button
+                    type="button"
+                    onClick={() => openEditReceipt(r)}
+                    className="min-h-[40px] px-3 rounded-lg bg-[var(--c-gold-soft)] border border-[var(--c-gold-solid)]/50 text-[var(--c-gold)] text-xs font-bold flex items-center gap-1"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>تعديل</span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
 
           {/* Booklet & entry metadata */}
           {!month.locked && (
@@ -478,99 +596,59 @@ export const ReceiptEntryView: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Log header & export */}
+          {/* تنزيل السجل والملخص + اليوميات */}
           <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h2 className="text-sm font-bold text-[var(--c-title)]">
-                سجل الفترة {sessionLabel} ({rows.length} إيصال)
-              </h2>
-              <button
-                type="button"
-                onClick={handleExport}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[#1f7a6e] text-white text-xs font-bold active:scale-95 transition"
-              >
-                <Download className="w-4 h-4" />
-                <span>تصدير Excel</span>
-              </button>
+              <h2 className="text-sm font-bold text-[var(--c-title)]">اليوميات — {sessionLabel}</h2>
+              {canJournal && (
+                <button
+                  type="button"
+                  onClick={openJournal}
+                  title="يومية جديدة"
+                  aria-label="يومية جديدة"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--c-gold-soft)] border border-[var(--c-gold-solid)]/60 text-[var(--c-gold)] text-xs font-bold active:scale-95 transition"
+                >
+                  <NotebookPen className="w-4 h-4" />
+                  <span>يومية</span>
+                </button>
+              )}
             </div>
-
-            {rows.length === 0 ? (
-              <div className="py-10 text-center text-sm text-[var(--c-muted)]">
-                لا توجد قيود مسجلة فى هذه الفترة بعد.
-              </div>
+            {journals.length === 0 ? (
+              <div className="py-4 text-center text-xs text-[var(--c-muted)]">لا توجد يوميات بعد.</div>
             ) : (
               <div className="space-y-2">
-                {rows
-                  .slice()
-                  .reverse()
-                  .map((r) => {
-                    const items = services
-                      .map((name, i) => ({ name, val: Number(r.svc[i]) || 0 }))
-                      .filter((x) => x.val > 0);
-                    const total = receiptRowTotal(r);
-                    return (
-                      <div
-                        key={r.rid}
-                        className={`rounded-2xl border p-3.5 flex flex-col gap-2 ${
-                          r.void
-                            ? 'bg-[var(--c-danger-soft)] border-[var(--c-danger)]/35'
-                            : 'bg-[var(--c-elevated)] border-[var(--c-border)]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0 text-sm">
-                            <span
-                              className={`font-extrabold tabular-nums ${
-                                r.void ? 'text-[var(--c-danger)] line-through' : 'text-[var(--c-gold)]'
-                              }`}
-                            >
-                              #{r.receiptNo}
-                            </span>
-                            <span aria-hidden="true" className="text-[var(--c-muted)]">
-                              ·
-                            </span>
-                            <span className="text-xs text-[var(--c-muted)] tabular-nums">{r.date}</span>
-                            {r.void && (
-                              <span className="text-xs font-bold text-[var(--c-danger)]">لاغى</span>
-                            )}
-                          </div>
-                          {!month.locked && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteReceipt(session, r.rid)}
-                              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--c-danger)] hover:bg-[var(--c-danger-soft)] transition"
-                              aria-label="حذف الإيصال"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-
-                        {!r.void && (
-                          <>
-                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--c-text)]">
-                              {items.map((it) => (
-                                <span key={it.name} className="tabular-nums">
-                                  {it.name}:{' '}
-                                  <strong className="text-[var(--c-title)]">{fmtNum(it.val)}</strong>
-                                </span>
-                              ))}
-                            </div>
-                            <div className="flex items-center justify-between pt-1.5 border-t border-[var(--c-border-subtle)] text-xs">
-                              <span className="text-[var(--c-muted)]">
-                                {r.group ? `مجموعة ${r.group}` : r.byName}
-                              </span>
-                              <span className="font-extrabold text-[var(--c-ok)] tabular-nums">
-                                {fmtCurrency(total)}
-                              </span>
-                            </div>
-                          </>
-                        )}
+                {journals.map((j) => (
+                  <div key={j.id} className="rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] p-3 flex items-center gap-3">
+                    <NotebookPen className="w-5 h-5 text-[var(--c-gold)] shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold text-[var(--c-title)]">يومية {j.date.split('-').reverse().join('/')}</div>
+                      <div className="text-[11px] text-[var(--c-muted)] truncate">
+                        {j.booklets.map((b) => `${b.start} – ${b.end}`).join('  |  ')}
                       </div>
-                    );
-                  })}
+                    </div>
+                    <div className="text-sm font-extrabold text-[var(--c-title)] tabular-nums">{fmtCurrency(journalAmount(rawRows, j))}</div>
+                    {canJournal && (
+                      <button
+                        type="button"
+                        aria-label="حذف اليومية"
+                        onClick={() => onUpdateJournals?.((list) => list.filter((x) => x.id !== j.id))}
+                        className="w-9 h-9 rounded-lg text-[var(--c-danger)] bg-[var(--c-danger-soft)] flex items-center justify-center"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
+            <button
+              type="button"
+              onClick={handleExport}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[52px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold active:scale-[0.98] transition"
+            >
+              <Download className="w-5 h-5" />
+              <span>تنزيل السجل والملخص (Excel) — {rows.length} إيصال</span>
+            </button>
           </div>
         </div>
       )}
@@ -627,6 +705,115 @@ export const ReceiptEntryView: React.FC<Props> = ({
               إلغاء
             </button>
           </div>
+        </div>
+      </BottomSheet>
+
+      {/* تعديل إيصال */}
+      <BottomSheet open={editRow !== null} title={`تعديل الإيصال ${editRow?.receiptNo ?? ''}`} onClose={() => setEditRid(null)}>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block"><span className="text-xs text-[var(--c-muted)]">رقم الإيصال</span>
+              <input value={eNo} onChange={(e) => setENo(e.target.value)} inputMode="numeric" className="mt-1 w-full min-h-[46px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-center text-[var(--c-title)] text-base" /></label>
+            <label className="block"><span className="text-xs text-[var(--c-muted)]">التاريخ</span>
+              <input type="date" value={eDate} onChange={(e) => setEDate(e.target.value)} className="mt-1 w-full min-h-[46px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base" /></label>
+            <label className="block"><span className="text-xs text-[var(--c-muted)]">المجموعة</span>
+              <input value={eGroup} onChange={(e) => setEGroup(e.target.value)} className="mt-1 w-full min-h-[46px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-center text-[var(--c-title)] text-base" /></label>
+            <label className="block"><span className="text-xs text-[var(--c-muted)]">ملاحظات</span>
+              <input value={eNotes} onChange={(e) => setENotes(e.target.value)} className="mt-1 w-full min-h-[46px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base" /></label>
+          </div>
+          <div className="space-y-2">
+            <div className="text-xs text-[var(--c-muted)]">الخدمات والمبالغ</div>
+            {Object.keys(eAmts).map((k) => (
+              <div key={k} className="grid grid-cols-[1fr_120px_auto] gap-2 items-center">
+                <span className="text-sm text-[var(--c-title)] truncate">{services[Number(k)]}</span>
+                <input inputMode="decimal" value={eAmts[Number(k)]} onChange={(e) => setEAmts((m) => ({ ...m, [Number(k)]: e.target.value }))}
+                  className="min-h-[44px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-2 text-center text-[var(--c-title)] text-base" />
+                <button type="button" aria-label="حذف الخدمة" onClick={() => setEAmts((m) => { const n = { ...m }; delete n[Number(k)]; return n; })} className="w-9 h-11 text-[var(--c-danger)]">
+                  <Trash2 className="w-4 h-4 mx-auto" />
+                </button>
+              </div>
+            ))}
+            <select
+              value={eAdd}
+              onChange={(e) => { const i = e.target.value; if (i !== '') setEAmts((m) => ({ ...m, [Number(i)]: m[Number(i)] ?? '0' })); setEAdd(''); }}
+              className="w-full min-h-[44px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-sm text-[var(--c-title)]"
+            >
+              <option value="">+ إضافة خدمة للإيصال…</option>
+              {services.map((n, i) => (i in eAmts ? null : <option key={i} value={i}>{n}</option>))}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button type="button" onClick={saveEditReceipt} className="min-h-[50px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold">حفظ التعديل</button>
+            <button
+              type="button"
+              onClick={() => { if (editRow) { onDeleteReceipt(session, editRow.rid); setEditRid(null); } }}
+              className="min-h-[50px] rounded-2xl bg-[var(--c-danger-soft)] border border-[var(--c-danger)]/40 text-[var(--c-danger)] text-sm font-bold"
+            >حذف الإيصال</button>
+          </div>
+        </div>
+      </BottomSheet>
+
+      {/* Journal Bottom Sheet */}
+      <BottomSheet open={journalOpen} title={`يومية جديدة — ${sessionLabel}`} onClose={() => setJournalOpen(false)}>
+        <div className="space-y-4">
+          <label className="block">
+            <span className="text-xs text-[var(--c-muted)]">تاريخ اليومية</span>
+            <input
+              type="date"
+              value={jDate}
+              onChange={(e) => setJDate(e.target.value)}
+              className="mt-1 w-full min-h-[48px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base"
+            />
+          </label>
+          <div className="space-y-2">
+            <div className="text-xs text-[var(--c-muted)]">الدفاتر (من بداية الدفتر إلى نهايته)</div>
+            {jBooks.map((b, i) => (
+              <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                <input
+                  inputMode="numeric"
+                  placeholder="بداية الدفتر"
+                  value={b.start}
+                  onChange={(e) => setJBooks((l) => l.map((x, k) => (k === i ? { ...x, start: e.target.value } : x)))}
+                  className="min-h-[48px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base text-center"
+                />
+                <input
+                  inputMode="numeric"
+                  placeholder="نهاية الدفتر"
+                  value={b.end}
+                  onChange={(e) => setJBooks((l) => l.map((x, k) => (k === i ? { ...x, end: e.target.value } : x)))}
+                  className="min-h-[48px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base text-center"
+                />
+                <button
+                  type="button"
+                  aria-label="حذف الدفتر"
+                  disabled={jBooks.length === 1}
+                  onClick={() => setJBooks((l) => l.filter((_, k) => k !== i))}
+                  className="w-10 h-12 rounded-xl text-[var(--c-danger)] disabled:opacity-30"
+                >
+                  <Trash2 className="w-4 h-4 mx-auto" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setJBooks((l) => [...l, { start: '', end: '' }])}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] text-xs font-bold text-[var(--c-title)]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>إضافة دفتر آخر</span>
+            </button>
+          </div>
+          <div className="rounded-xl bg-[var(--c-gold-soft)] border border-[var(--c-gold-solid)]/40 p-3 flex items-center justify-between">
+            <span className="text-xs text-[var(--c-muted)]">إجمالى مبلغ الدفاتر</span>
+            <span className="text-base font-extrabold text-[var(--c-gold)] tabular-nums">{fmtCurrency(jPreview)}</span>
+          </div>
+          <button
+            type="button"
+            onClick={saveJournal}
+            className="w-full min-h-[52px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold active:scale-[0.98] transition"
+          >
+            حفظ اليومية
+          </button>
         </div>
       </BottomSheet>
 

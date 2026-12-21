@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Cloud,
   CloudOff,
+  KeyRound,
   Landmark,
   Lock,
   LogOut,
@@ -45,6 +46,7 @@ interface Props {
   onSelectGlobal: (sheet: SheetKey) => void;
   onAddMonth: () => void;
   onDeleteMonth: (monthId: string) => void;
+  onMonthSettings?: (monthId: string) => void;
   onSaveNow: () => void;
   onResetAll: () => void;
   children: React.ReactNode;
@@ -63,6 +65,7 @@ export const AppShell: React.FC<Props> = ({
   onSelectGlobal,
   onAddMonth,
   onDeleteMonth,
+  onMonthSettings,
   onSaveNow,
   onResetAll,
   children,
@@ -234,6 +237,7 @@ export const AppShell: React.FC<Props> = ({
                       }`}
                     />
                     <span className="flex-1 truncate">{m.label}</span>
+                    {m.pin && <KeyRound className="w-3.5 h-3.5 text-[#e6bc70] shrink-0" aria-label="محمى برقم سرى" />}
                     {m.locked && <Lock className="w-3.5 h-3.5 text-[#8fb1aa] shrink-0" />}
                   </button>
 
@@ -256,6 +260,16 @@ export const AppShell: React.FC<Props> = ({
                           </button>
                         );
                       })}
+                      {canManageMonths && onMonthSettings && (
+                        <button
+                          type="button"
+                          onClick={() => onMonthSettings(m.id)}
+                          className="w-full text-right px-3 py-1.5 rounded-lg text-[11px] font-semibold text-[#e6bc70] hover:bg-[#e6bc70]/15 flex items-center gap-1.5 transition"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                          <span>رقم سرى / إيقاف التسجيل</span>
+                        </button>
+                      )}
                       {canManageMonths && !m.locked && (
                         <button
                           type="button"

@@ -4,6 +4,7 @@ import type {
   MonthPeriod,
   PersonRow,
   PeopleDist,
+  Journal,
   ReceiptRow,
   SessionKey,
   SheetKey,
@@ -33,12 +34,17 @@ import {
   loadAllDataFromCloud,
   loadUsersFromCloud,
   saveMonthsTransaction,
+  readPending,
+  writePending,
+  clearPending,
+  applyPending,
   saveUsersToCloud,
   subscribeCloudSync,
   writeCloudJson,
 } from './services/firebaseSync';
 import { AuthScreen } from './components/AuthScreen';
 import { AppShell } from './components/AppShell';
+import { hashPassword } from './utils/crypto';
 import { OfflineBanner } from './components/OfflineBanner';
 import { BottomSheet } from './components/BottomSheet';
 import { ReceiptEntryView } from './components/ReceiptEntryView';
@@ -81,6 +87,7 @@ export default function App() {
   const [users, setUsers] = useState<AppUser[]>([]);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [cloudConnected, setCloudConnected] = useState(false);
+  const [hasPending, setHasPending] = useState(() => !!readPending());
 
   // App Data
   const [months, setMonths] = useState<MonthPeriod[]>([]);
@@ -99,11 +106,20 @@ export default function App() {
   const [addMonthOpen, setAddMonthOpen] = useState(false);
   const [newMonthLabel, setNewMonthLabel] = useState('');
   const [deleteMonthTarget, setDeleteMonthTarget] = useState<string | null>(null);
+  const [settingsMonthId, setSettingsMonthId] = useState<string | null>(null);
+  const [setPin, setSetPin] = useState('');
+  const [setLocked, setSetLocked] = useState(false);
+  const [unlockedMonths, setUnlockedMonths] = useState<Set<string>>(new Set());
+  const [gatePin, setGatePin] = useState('');
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   // Refs for debounced cloud save & race-free listeners
   const deletedRidsRef = useRef<Set<string>>(new Set());
   const saveTimerRef = useRef<number | null>(null);
+  const pendingTsRef = useRef(0);
+  const pendingDirtyRef = useRef<MonthPeriod[] | null>(null);
+  const pendingTimerRef = useRef<number | null>(null);
+  const flushRef = useRef<((m?: MonthPeriod[]) => Promise<boolean>) | null>(null);
   const monthsRef = useRef<MonthPeriod[]>(months);
   monthsRef.current = months;
   const servicesRef = useRef<string[]>(services);
@@ -137,7 +153,13 @@ export default function App() {
     setAuthMode('loading');
 
     const data = await loadAllDataFromCloud();
-    setMonths(data.months);
+    let startMonths = data.months;
+    const pend = readPending(user.id);
+    if (pend) {
+      startMonths = applyPending(data.months, pend, user, data.services);
+      pendingTsRef.current = pend.ts;
+    }
+    setMonths(startMonths);
     setServices(data.services);
     setServicePrices(data.servicePrices);
     setServiceMartyrPrices(data.serviceMartyrPrices);
@@ -145,14 +167,20 @@ export default function App() {
     setTreasuryRows(data.treasuryRows);
     setCloudConnected(data.cloudConnected);
 
-    const visible = visibleMonthsForUser(data.months, user);
-    const defaultMonth = visible[visible.length - 1] || data.months[data.months.length - 1];
+    const visible = visibleMonthsForUser(startMonths, user);
+    const defaultMonth = visible[visible.length - 1] || startMonths[startMonths.length - 1];
     if (defaultMonth) setCurrentMonthId(defaultMonth.id);
 
     const landed = firstAllowedSheet(user, getUrlPreferredSheet());
     if (landed) setCurrentSheet(landed);
 
     setAuthMode('ready');
+    if (pend) {
+      setHasPending(true);
+      window.setTimeout(() => {
+        void flushRef.current?.(startMonths);
+      }, 300);
+    }
   }, []);
 
   const bootAuth = useCallback(async () => {
@@ -215,6 +243,11 @@ export default function App() {
       getServices: () => servicesRef.current,
       onCloudStatus: (connected) => setCloudConnected(connected),
       onMonths: (remoteMonths) => {
+        // لو فيه تعديلات لم تُرفع بعد: لا نستبدلها بنسخة السحابة، بل نرفعها أولاً (دمج بدون فقد)
+        if (readPending(currentUserRef.current?.id)) {
+          void flushRef.current?.();
+          return;
+        }
         setMonths((prev) => {
           if (JSON.stringify(prev) === JSON.stringify(remoteMonths)) return prev;
           return remoteMonths;
@@ -251,7 +284,12 @@ export default function App() {
     async (explicitMonths?: MonthPeriod[]) => {
       const user = currentUserRef.current;
       if (!user) return false;
+      if (pendingDirtyRef.current) {
+        pendingTsRef.current = writePending(user.id, pendingDirtyRef.current);
+        pendingDirtyRef.current = null;
+      }
       const targetMonths = explicitMonths ?? monthsRef.current;
+      const ts = pendingTsRef.current;
       const res = await saveMonthsTransaction(
         targetMonths,
         user,
@@ -259,19 +297,98 @@ export default function App() {
         servicesRef.current
       );
       setCloudConnected(res.ok);
+      if (res.ok) {
+        clearPending(ts || undefined);
+        if (!readPending()) setHasPending(false);
+        if (res.mergedMonths && ts === pendingTsRef.current) {
+          const merged = res.mergedMonths;
+          setMonths((prev) => (JSON.stringify(prev) === JSON.stringify(merged) ? prev : merged));
+        }
+      }
       return res.ok;
     },
     []
   );
+  flushRef.current = flushSaveMonths;
+
+  // إعادة محاولة الرفع تلقائيًا عند عودة الإنترنت أو الرجوع للتطبيق
+  useEffect(() => {
+    if (authMode !== 'ready') return;
+    const retry = () => {
+      const u = currentUserRef.current;
+      if (u && readPending(u.id)) void flushRef.current?.();
+    };
+    const onHide = () => writePendingNow();
+    const onVis = () => (document.visibilityState === 'visible' ? retry() : onHide());
+    window.addEventListener('pagehide', onHide);
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', onVis);
+    const t = window.setInterval(retry, 20000);
+    return () => {
+      window.removeEventListener('online', retry);
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVis);
+      window.clearInterval(t);
+    };
+  }, [authMode]);
+
+  // حذف شهرى مارس وأبريل 2026 مرة واحدة (بطلب المستخدم) مع نسخة احتياطية على الجهاز
+  useEffect(() => {
+    if (authMode !== 'ready' || !currentUser || !hasPerm(currentUser, 'manage_months')) return;
+    const FLAG = 'sohag_cleanup_mar_apr_2026_v1';
+    try {
+      if (localStorage.getItem(FLAG)) return;
+    } catch {
+      return;
+    }
+    const re = /(مارس|ابريل|أبريل|إبريل)\s*2026/;
+    const victims = months.filter((m) => re.test(String(m.label || '')));
+    try {
+      localStorage.setItem(FLAG, '1');
+      if (!victims.length) return;
+      localStorage.setItem('sohag_removed_months_backup_v1', JSON.stringify(victims));
+    } catch {
+      return;
+    }
+    const ids = new Set(victims.map((m) => m.id));
+    setMonths((prev) => {
+      const next = prev.filter((m) => !ids.has(m.id));
+      scheduleAutoSaveMonths(next);
+      return next;
+    });
+    setCurrentMonthId((cur) => (ids.has(cur) ? '' : cur));
+    notify('تم حذف شهرى مارس وأبريل 2026');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode, currentUser?.id, months.length]);
+
+  const writePendingNow = useCallback(() => {
+    const u = currentUserRef.current;
+    const m = pendingDirtyRef.current;
+    if (!u || !m) return;
+    pendingDirtyRef.current = null;
+    pendingTsRef.current = writePending(u.id, m);
+  }, []);
 
   const scheduleAutoSaveMonths = useCallback(
     (nextMonths: MonthPeriod[]) => {
+      // نكتب فورًا على الجهاز (حتى لو التطبيق اتقفل أو الموبايل فصل الآن)
+      const u = currentUserRef.current;
+      if (u) {
+        pendingDirtyRef.current = nextMonths;
+        setHasPending(true);
+        if (pendingTimerRef.current === null) {
+          pendingTimerRef.current = window.setTimeout(() => {
+            pendingTimerRef.current = null;
+            writePendingNow();
+          }, 250);
+        }
+      }
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = window.setTimeout(() => {
         void flushSaveMonths(nextMonths);
       }, 800);
     },
-    [flushSaveMonths]
+    [flushSaveMonths, writePendingNow]
   );
 
   // Ensure currentSheet & currentMonth stay valid for user permissions
@@ -371,6 +488,22 @@ export default function App() {
         booklet: nextSharedBooklet,
         booklets: nextBooklets,
         lastGroup: group,
+      };
+      updated.supply = recomputeSupplyFromLogs(updated, services);
+      return updated;
+    });
+  };
+
+  const handleEditReceipt = (session: SessionKey, rid: string, patch: Partial<ReceiptRow>) => {
+    if (!currentUser) return;
+    updateCurrentMonth((m) => {
+      const key = session === 'evening' ? 'receiptLogEvening' : 'receiptLogMorning';
+      const target = m[key].find((r) => r.rid === rid);
+      if (!target || m.locked) return m;
+      if (target.by !== currentUser.id && !hasPerm(currentUser, 'edit_data')) return m;
+      const updated: MonthPeriod = {
+        ...m,
+        [key]: m[key].map((r) => (r.rid === rid ? { ...r, ...patch } : r)),
       };
       updated.supply = recomputeSupplyFromLogs(updated, services);
       return updated;
@@ -576,6 +709,11 @@ export default function App() {
     notify('تم حذف الموظف');
   };
 
+  const handleUpdateJournals = (fn: (j: Journal[]) => Journal[]) => {
+    if (!hasPerm(currentUser, 'edit_data')) return;
+    updateCurrentMonth((m) => ({ ...m, journals: fn(m.journals || []) }));
+  };
+
   const handleUpdatePeopleDist = (fn: (pd: PeopleDist) => PeopleDist) => {
     if (!hasPerm(currentUser, 'edit_data')) return;
     updateCurrentMonth((m) => ({ ...m, peopleDist: fn(m.peopleDist) }));
@@ -738,7 +876,7 @@ export default function App() {
   if (authMode !== 'ready' || !currentUser) {
     return (
       <>
-        <OfflineBanner />
+        <OfflineBanner pending={hasPending} />
         <AuthScreen
           mode={authMode === 'ready' ? 'loading' : authMode}
           users={users}
@@ -758,6 +896,39 @@ export default function App() {
     : firstAllowedSheet(currentUser);
   const isReadOnly = !hasPerm(currentUser, 'edit_data');
 
+  const monthPinHash = (id: string, pin: string) => hashPassword(pin.trim(), `mpin:${id}`);
+
+  const openMonthSettings = (id: string) => {
+    const m = months.find((x) => x.id === id);
+    if (!m) return;
+    setSettingsMonthId(id);
+    setSetPin('');
+    setSetLocked(Boolean(m.locked));
+  };
+
+  const saveMonthSettings = (clearPin = false) => {
+    const id = settingsMonthId;
+    if (!id || !hasPerm(currentUser, 'manage_months')) return;
+    const pin = setPin.trim();
+    if (!clearPin && pin && !/^\d{3,12}$/.test(pin)) {
+      notify('الرقم السرى أرقام فقط (من 3 إلى 12 رقم)', true);
+      return;
+    }
+    setMonths((prev) => {
+      const next = prev.map((m) => {
+        if (m.id !== id) return m;
+        const copy: MonthPeriod = { ...m, locked: setLocked };
+        if (clearPin) delete copy.pin;
+        else if (pin) copy.pin = monthPinHash(id, pin);
+        return copy;
+      });
+      scheduleAutoSaveMonths(next);
+      return next;
+    });
+    setSettingsMonthId(null);
+    notify(clearPin ? 'تم إلغاء الرقم السرى للشهر' : 'تم حفظ إعدادات الشهر');
+  };
+
   const renderContent = () => {
     if (!activeSheet) {
       return (
@@ -768,6 +939,48 @@ export default function App() {
           <div className="text-xs text-[var(--c-muted)]">
             تواصل مع المدير لمنحك صلاحيات الدخول للفترة الصباحية أو المسائية أو الصفحات الأخرى.
           </div>
+        </div>
+      );
+    }
+
+    if (
+      currentMonth &&
+      currentMonth.pin &&
+      !hasPerm(currentUser, 'manage_months') &&
+      !unlockedMonths.has(currentMonth.id) &&
+      activeSheet !== 'treasuryRevenues' &&
+      activeSheet !== 'servicesManager' &&
+      activeSheet !== 'usersManager'
+    ) {
+      const tryUnlock = () => {
+        if (monthPinHash(currentMonth.id, gatePin) === currentMonth.pin) {
+          setUnlockedMonths((prev) => new Set(prev).add(currentMonth.id));
+          setGatePin('');
+        } else {
+          notify('الرقم السرى غير صحيح', true);
+          setGatePin('');
+        }
+      };
+      return (
+        <div className="max-w-sm mx-auto rounded-3xl bg-[var(--c-panel)] border border-[var(--c-border)] p-8 text-center space-y-4">
+          <div className="text-sm font-bold text-[var(--c-title)]">شهر «{currentMonth.label}» محمى برقم سرى</div>
+          <input
+            type="password"
+            inputMode="numeric"
+            autoFocus
+            value={gatePin}
+            onChange={(e) => setGatePin(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && tryUnlock()}
+            placeholder="أدخل الرقم السرى"
+            className="w-full min-h-[52px] rounded-2xl bg-[var(--c-elevated)] border border-[var(--c-border)] text-center text-lg tracking-widest text-[var(--c-title)]"
+          />
+          <button
+            type="button"
+            onClick={tryUnlock}
+            className="w-full min-h-[50px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold"
+          >
+            دخول
+          </button>
         </div>
       );
     }
@@ -844,6 +1057,8 @@ export default function App() {
             onDeleteReceipt={handleDeleteReceipt}
             onUndoLastReceipt={handleUndoLastReceipt}
             onSaveBooklet={handleSaveBooklet}
+            onUpdateJournals={handleUpdateJournals}
+            onEditReceipt={handleEditReceipt}
             onNotify={notify}
           />
         );
@@ -861,6 +1076,8 @@ export default function App() {
             onDeleteReceipt={handleDeleteReceipt}
             onUndoLastReceipt={handleUndoLastReceipt}
             onSaveBooklet={handleSaveBooklet}
+            onUpdateJournals={handleUpdateJournals}
+            onEditReceipt={handleEditReceipt}
             onNotify={notify}
           />
         );
@@ -918,7 +1135,7 @@ export default function App() {
 
   return (
     <>
-      <OfflineBanner />
+      <OfflineBanner pending={hasPending} />
       <AppShell
         months={months}
         currentMonth={currentMonth}
@@ -941,11 +1158,49 @@ export default function App() {
         }}
         onAddMonth={() => setAddMonthOpen(true)}
         onDeleteMonth={(id) => setDeleteMonthTarget(id)}
+        onMonthSettings={openMonthSettings}
         onSaveNow={() => void handleSaveNow()}
         onResetAll={() => setResetConfirmOpen(true)}
       >
         {renderContent()}
       </AppShell>
+
+      {/* Month settings: PIN + stop registration */}
+      <BottomSheet
+        open={settingsMonthId !== null}
+        title="إعدادات الشهر"
+        onClose={() => setSettingsMonthId(null)}
+      >
+        <div className="space-y-4">
+          <label className="block">
+            <span className="block text-xs text-[var(--c-muted)] mb-1.5">
+              رقم سرى للدخول للشهر (اتركه فارغًا لعدم التغيير)
+            </span>
+            <input
+              type="password"
+              inputMode="numeric"
+              value={setPin}
+              onChange={(e) => setSetPin(e.target.value)}
+              placeholder="أرقام فقط"
+              className="w-full min-h-[52px] rounded-2xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-4 text-center text-lg tracking-widest text-[var(--c-title)]"
+            />
+          </label>
+          <label className="flex items-center gap-3 rounded-2xl bg-[var(--c-elevated)] border border-[var(--c-border)] p-3.5 cursor-pointer">
+            <input type="checkbox" checked={setLocked} onChange={(e) => setSetLocked(e.target.checked)} className="w-5 h-5 accent-[#1f7a6e]" />
+            <span className="text-sm font-bold text-[var(--c-title)]">إيقاف التسجيل على هذا الشهر (عرض فقط)</span>
+          </label>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button type="button" onClick={() => saveMonthSettings(false)} className="min-h-[50px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold">حفظ</button>
+            <button
+              type="button"
+              onClick={() => saveMonthSettings(true)}
+              className="min-h-[50px] rounded-2xl bg-[var(--c-danger-soft)] border border-[var(--c-danger)]/40 text-[var(--c-danger)] text-sm font-bold"
+            >
+              إلغاء الرقم السرى
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
 
       {/* Add Month BottomSheet */}
       <BottomSheet
