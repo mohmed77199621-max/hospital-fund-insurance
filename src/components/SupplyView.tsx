@@ -21,7 +21,7 @@ export const SupplyView: React.FC<Props> = ({ month, readOnly = false, onUpdateS
   }, [rows]);
 
   return (
-    <div className="hx">
+    <div className="hx hx-onepage hx-sup" style={{ '--fit': Math.min(1, 34 / (rows.length || 1)) } as React.CSSProperties}>
       <div className="sheet-card">
         <div className="sheet-card-head">
           <h2>تفصيل التوريد والإيصالات</h2>

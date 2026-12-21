@@ -225,3 +225,17 @@
   .hx-rev{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start}
   .hx-rev>.sheet-card:nth-of-type(5){grid-column:1/-1}
 }
+
+/* ===== توريد وإيصالات + توريد البنك: كل صفحة فى ورقة واحدة ===== */
+@page hxwide { size: A4 landscape; margin: 6mm; }
+@media print {
+  .hx-onepage.hx-sup, .hx-onepage.hx-bank { zoom: var(--fit, 1); }
+  .hx-sup>.sheet-card, .hx-bank>.sheet-card { break-inside: auto; overflow: visible; }
+  .hx-sup .sheet-card>div, .hx-bank .sheet-card>div { overflow: visible !important; }
+  .hx-sup .tbl td:nth-child(2), .hx-sup .tbl td:nth-child(3) { text-align: center; }
+  .hx.hx-onepage.hx-bank { page: hxwide; }
+  .hx-bank .x-note { display: none; }
+  .hx-bank .tbl { min-width: 0 !important; font-size: 9pt; }
+  .hx-bank .tbl th { font-size: 8.5pt; padding: 2px; white-space: normal; }
+  .hx-bank .tbl td { font-size: 9pt; padding: 1px 2px; white-space: normal; }
+}

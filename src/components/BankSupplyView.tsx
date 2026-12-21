@@ -30,7 +30,7 @@ export const BankSupplyView: React.FC<Props> = ({ month, treasuryRows }) => {
   const T = (v: string, al: 'center' | 'right' = 'center') => <td style={{ textAlign: al }}>{v}</td>;
 
   return (
-    <div className="hx">
+    <div className="hx hx-onepage hx-bank" style={{ '--fit': Math.min(1, 24 / (rows.length || 1)) } as React.CSSProperties}>
       <div className="sheet-card">
         <div className="sheet-card-head"><h2>الخزنة وتوريد البنك — الخزنة الرئيسية إيصال 37</h2></div>
         <div className="x-note">
