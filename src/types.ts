@@ -33,6 +33,7 @@ export interface Journal {
   session: SessionKey;
   date: string;
   booklets: JournalBooklet[];
+  notes?: string;
 }
 
 export interface ReceiptRow {
@@ -118,6 +119,8 @@ export interface MonthPeriod {
   };
   booklets?: Record<string, { morning?: Booklet; evening?: Booklet }>;
   journals?: Journal[];
+  /** ملاحظات الدفاتر — المفتاح: الفترة|بداية-نهاية */
+  bookletNotes?: Record<string, string>;
   /** رقم سرى (مُجزّأ) للدخول لهذا الشهر — يضعه المدير */
   pin?: string;
   lastGroup: string;

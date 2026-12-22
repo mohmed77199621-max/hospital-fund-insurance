@@ -714,6 +714,16 @@ export default function App() {
     updateCurrentMonth((m) => ({ ...m, journals: fn(m.journals || []) }));
   };
 
+  const handleUpdateBookletNote = (key: string, note: string) => {
+    if (!hasPerm(currentUser, 'edit_data')) return;
+    updateCurrentMonth((m) => {
+      const next = { ...(m.bookletNotes || {}) };
+      if (note.trim()) next[key] = note.trim();
+      else delete next[key];
+      return { ...m, bookletNotes: next };
+    });
+  };
+
   const handleUpdatePeopleDist = (fn: (pd: PeopleDist) => PeopleDist) => {
     if (!hasPerm(currentUser, 'edit_data')) return;
     updateCurrentMonth((m) => ({ ...m, peopleDist: fn(m.peopleDist) }));
@@ -1058,6 +1068,7 @@ export default function App() {
             onUndoLastReceipt={handleUndoLastReceipt}
             onSaveBooklet={handleSaveBooklet}
             onUpdateJournals={handleUpdateJournals}
+            onUpdateBookletNote={handleUpdateBookletNote}
             onEditReceipt={handleEditReceipt}
             onNotify={notify}
           />
@@ -1077,6 +1088,7 @@ export default function App() {
             onUndoLastReceipt={handleUndoLastReceipt}
             onSaveBooklet={handleSaveBooklet}
             onUpdateJournals={handleUpdateJournals}
+            onUpdateBookletNote={handleUpdateBookletNote}
             onEditReceipt={handleEditReceipt}
             onNotify={notify}
           />

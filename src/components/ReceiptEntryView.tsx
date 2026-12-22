@@ -36,6 +36,7 @@ interface Props {
   onEditReceipt?: (session: SessionKey, rid: string, patch: Partial<ReceiptRow>) => void;
   onSaveBooklet: (session: SessionKey, start: string, end: string) => void;
   onUpdateJournals?: (updater: (j: Journal[]) => Journal[]) => void;
+  onUpdateBookletNote?: (key: string, note: string) => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
@@ -52,6 +53,7 @@ export const ReceiptEntryView: React.FC<Props> = ({
   onEditReceipt,
   onSaveBooklet,
   onUpdateJournals,
+  onUpdateBookletNote,
   onNotify,
 }) => {
   const [subTab, setSubTab] = useState<'entry' | 'log'>('entry');
@@ -74,6 +76,10 @@ export const ReceiptEntryView: React.FC<Props> = ({
   const [eAdd, setEAdd] = useState('');
   const [journalOpen, setJournalOpen] = useState(false);
   const [jDate, setJDate] = useState(todayIso());
+  const [jNotes, setJNotes] = useState('');
+  const [editJid, setEditJid] = useState<string | null>(null);
+  const [bkNoteKey, setBkNoteKey] = useState<string | null>(null);
+  const [bkNoteText, setBkNoteText] = useState('');
   const [jBooks, setJBooks] = useState<Array<{ start: string; end: string }>>([{ start: '', end: '' }]);
 
   const booklet = getBookletForUser(month, session, currentUser);
@@ -280,25 +286,60 @@ export const ReceiptEntryView: React.FC<Props> = ({
   });
   const openJournal = () => {
     const b = getBookletForUser(month, session, currentUser);
+    setEditJid(null);
     setJDate(todayIso());
+    setJNotes('');
     setJBooks([{ start: b.start || '', end: b.end || '' }]);
+    setJournalOpen(true);
+  };
+  const openEditJournal = (j: Journal) => {
+    setEditJid(j.id);
+    setJDate(j.date);
+    setJNotes(j.notes || '');
+    setJBooks(j.booklets.length ? j.booklets.map((b) => ({ start: b.start, end: b.end })) : [{ start: '', end: '' }]);
     setJournalOpen(true);
   };
   const saveJournal = () => {
     if (!jDate) return onNotify('اكتب تاريخ اليومية', true);
     if (!jValidBooks.length) return onNotify('أدخل بداية ونهاية دفتر واحد على الأقل', true);
-    onUpdateJournals?.((list) => [
-      ...list,
-      {
-        id: uid('j'),
-        session,
-        date: jDate,
-        booklets: jValidBooks.map((b) => ({ start: b.start.trim(), end: b.end.trim() })),
-      },
-    ]);
+    const booklets = jValidBooks.map((b) => ({ start: b.start.trim(), end: b.end.trim() }));
+    const notes = jNotes.trim();
+    if (editJid) {
+      onUpdateJournals?.((list) => list.map((x) => (x.id === editJid ? { ...x, date: jDate, booklets, notes } : x)));
+    } else {
+      onUpdateJournals?.((list) => [...list, { id: uid('j'), session, date: jDate, booklets, notes }]);
+    }
     setJournalOpen(false);
-    onNotify('تم حفظ اليومية');
+    setEditJid(null);
+    onNotify(editJid ? 'تم تعديل اليومية' : 'تم حفظ اليومية');
   };
+
+  const bookletList = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; start: number; count: number; amount: number }>();
+    const touch = (label: string) => {
+      const [a, b] = label.split('-').map((x) => x.trim());
+      if (!a || !b) return null;
+      const key = `${session}|${a}-${b}`;
+      if (!map.has(key)) map.set(key, { key, label: `${a} – ${b}`, start: numOf(a), count: 0, amount: 0 });
+      return map.get(key)!;
+    };
+    rows.forEach((r) => {
+      if (!r.booklet) return;
+      const e = touch(r.booklet);
+      if (!e || r.void) return;
+      e.count += 1;
+      e.amount += receiptRowTotal(r);
+    });
+    const regs = seeAll
+      ? [month.booklet?.[session], ...Object.values(month.booklets || {}).map((x) => x?.[session])]
+      : [booklet];
+    regs.forEach((b) => {
+      if (b?.start && b?.end) touch(`${b.start}-${b.end}`);
+    });
+    return Array.from(map.values()).sort((x, y) => x.start - y.start);
+  }, [rows, month, session, seeAll, booklet]);
+  const bookletNotes = month.bookletNotes || {};
+  const canBkNote = !!onUpdateBookletNote && hasPerm(currentUser, 'edit_data') && !month.locked;
 
   const selectedMartyrFee = useMemo(() => {
     if (selectedServiceIdx === null) return 0;
@@ -596,6 +637,43 @@ export const ReceiptEntryView: React.FC<Props> = ({
             </div>
           </div>
 
+          {/* كل الدفاتر المسجلة بمبالغها */}
+          <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[var(--c-title)]">الدفاتر — {sessionLabel} ({bookletList.length})</h2>
+              <span className="text-[11px] text-[var(--c-muted)]">
+                الإجمالى: <strong className="text-[var(--c-gold)] tabular-nums">{fmtCurrency(bookletList.reduce((s, b) => s + b.amount, 0))}</strong>
+              </span>
+            </div>
+            {bookletList.length === 0 ? (
+              <div className="py-4 text-center text-xs text-[var(--c-muted)]">لا توجد دفاتر مسجلة بعد.</div>
+            ) : (
+              <div className="space-y-2">
+                {bookletList.map((b) => (
+                  <div key={b.key} className="rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] p-3 flex items-center gap-3">
+                    <BookOpen className="w-5 h-5 text-[var(--c-gold)] shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold text-[var(--c-title)] tabular-nums">دفتر {b.label}</div>
+                      <div className="text-[11px] text-[var(--c-muted)]">{fmtNum(b.count)} إيصال</div>
+                      {bookletNotes[b.key] && <div className="text-[11px] text-[var(--c-gold)] mt-0.5 break-words">📝 {bookletNotes[b.key]}</div>}
+                    </div>
+                    <div className="text-sm font-extrabold text-[var(--c-title)] tabular-nums">{fmtCurrency(b.amount)}</div>
+                    {canBkNote && (
+                      <button
+                        type="button"
+                        aria-label="ملاحظة الدفتر"
+                        onClick={() => { setBkNoteKey(b.key); setBkNoteText(bookletNotes[b.key] || ''); }}
+                        className="w-9 h-9 rounded-lg text-[var(--c-gold)] bg-[var(--c-gold-soft)] flex items-center justify-center"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* تنزيل السجل والملخص + اليوميات */}
           <div className="rounded-2xl bg-[var(--c-panel)] border border-[var(--c-border)] p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -625,8 +703,19 @@ export const ReceiptEntryView: React.FC<Props> = ({
                       <div className="text-[11px] text-[var(--c-muted)] truncate">
                         {j.booklets.map((b) => `${b.start} – ${b.end}`).join('  |  ')}
                       </div>
+                      {j.notes && <div className="text-[11px] text-[var(--c-gold)] mt-0.5 break-words">📝 {j.notes}</div>}
                     </div>
                     <div className="text-sm font-extrabold text-[var(--c-title)] tabular-nums">{fmtCurrency(journalAmount(rawRows, j))}</div>
+                    {canJournal && (
+                      <button
+                        type="button"
+                        aria-label="تعديل اليومية"
+                        onClick={() => openEditJournal(j)}
+                        className="w-9 h-9 rounded-lg text-[var(--c-gold)] bg-[var(--c-gold-soft)] flex items-center justify-center"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    )}
                     {canJournal && (
                       <button
                         type="button"
@@ -753,8 +842,29 @@ export const ReceiptEntryView: React.FC<Props> = ({
         </div>
       </BottomSheet>
 
+      {/* ملاحظة الدفتر */}
+      <BottomSheet open={bkNoteKey !== null} title="ملاحظة الدفتر" onClose={() => setBkNoteKey(null)}>
+        <div className="space-y-4">
+          <div className="text-xs text-[var(--c-muted)] tabular-nums">{bkNoteKey ? `دفتر ${bkNoteKey.split('|')[1].replace('-', ' – ')}` : ''}</div>
+          <input
+            autoFocus
+            value={bkNoteText}
+            onChange={(e) => setBkNoteText(e.target.value)}
+            placeholder="اكتب الملاحظة"
+            className="w-full min-h-[48px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base"
+          />
+          <button
+            type="button"
+            onClick={() => { if (bkNoteKey) onUpdateBookletNote?.(bkNoteKey, bkNoteText); setBkNoteKey(null); onNotify('تم حفظ الملاحظة'); }}
+            className="w-full min-h-[52px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold"
+          >
+            حفظ الملاحظة
+          </button>
+        </div>
+      </BottomSheet>
+
       {/* Journal Bottom Sheet */}
-      <BottomSheet open={journalOpen} title={`يومية جديدة — ${sessionLabel}`} onClose={() => setJournalOpen(false)}>
+      <BottomSheet open={journalOpen} title={`${editJid ? 'تعديل يومية' : 'يومية جديدة'} — ${sessionLabel}`} onClose={() => setJournalOpen(false)}>
         <div className="space-y-4">
           <label className="block">
             <span className="text-xs text-[var(--c-muted)]">تاريخ اليومية</span>
@@ -803,6 +913,15 @@ export const ReceiptEntryView: React.FC<Props> = ({
               <span>إضافة دفتر آخر</span>
             </button>
           </div>
+          <label className="block">
+            <span className="text-xs text-[var(--c-muted)]">ملاحظات</span>
+            <input
+              value={jNotes}
+              onChange={(e) => setJNotes(e.target.value)}
+              placeholder="اختيارى"
+              className="mt-1 w-full min-h-[48px] rounded-xl bg-[var(--c-elevated)] border border-[var(--c-border)] px-3 text-[var(--c-title)] text-base"
+            />
+          </label>
           <div className="rounded-xl bg-[var(--c-gold-soft)] border border-[var(--c-gold-solid)]/40 p-3 flex items-center justify-between">
             <span className="text-xs text-[var(--c-muted)]">إجمالى مبلغ الدفاتر</span>
             <span className="text-base font-extrabold text-[var(--c-gold)] tabular-nums">{fmtCurrency(jPreview)}</span>
@@ -812,7 +931,7 @@ export const ReceiptEntryView: React.FC<Props> = ({
             onClick={saveJournal}
             className="w-full min-h-[52px] rounded-2xl bg-[#1f7a6e] text-white text-sm font-bold active:scale-[0.98] transition"
           >
-            حفظ اليومية
+            {editJid ? 'حفظ التعديل' : 'حفظ اليومية'}
           </button>
         </div>
       </BottomSheet>

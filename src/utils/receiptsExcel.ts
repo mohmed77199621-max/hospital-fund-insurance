@@ -140,7 +140,7 @@ export async function buildReceiptsWorkbook(
     lines.forEach((l, i) => {
       if (l.r.date === j.date) last = i;
     });
-    const note = `يومية ${arDate(j.date)}`;
+    const note = `يومية ${arDate(j.date)}${j.notes ? ' — ' + j.notes : ''}`;
     if (last >= 0) {
       const rr = rowOfLine(last);
       const cur = journalCells.get(rr) || { amount: 0, notes: [] };
