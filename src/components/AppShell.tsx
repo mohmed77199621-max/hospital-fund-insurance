@@ -496,7 +496,7 @@ export const AppShell: React.FC<Props> = ({
         </div>
 
         {/* Scrollable page content */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-7 py-3 lg:py-2 pb-24 lg:pb-12">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-7 py-3 lg:py-2 main-bottom">
           {!isGlobal && currentMonth?.locked && (
             <div className="no-print mb-3 rounded-2xl border border-[var(--c-gold-solid)]/30 bg-[var(--c-gold-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--c-gold)] flex items-center gap-2">
               <Lock className="w-4 h-4 shrink-0" />

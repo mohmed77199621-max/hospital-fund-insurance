@@ -1318,7 +1318,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`no-print fixed left-1/2 -translate-x-1/2 bottom-20 lg:bottom-6 z-50 rounded-2xl px-5 py-3 text-xs font-bold shadow-2xl whitespace-nowrap transition ${
+          className={`no-print fixed left-1/2 -translate-x-1/2 toast-pos z-50 rounded-2xl px-5 py-3 text-xs font-bold shadow-2xl whitespace-nowrap transition ${
             toast.err ? 'bg-[#b3261e] text-white' : 'bg-[#1f7a6e] text-white'
           }`}
         >
